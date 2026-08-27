@@ -20,13 +20,13 @@ export const metadata: Metadata = {
 
 export default function ChannelPage() {
   return (
-    <div className="mx-auto max-w-6xl px-5 pb-28 sm:px-8">
-      <section className="py-20 sm:py-24">
+    <div className="mx-auto max-w-6xl px-4 pb-28 sm:px-8">
+      <section className="py-16 sm:py-24">
         <Reveal>
           <p className="font-mono text-xs uppercase tracking-[0.22em] text-muted">
             {SITE.youtube.handle}
           </p>
-          <h1 className="mt-4 font-display text-4xl font-semibold tracking-tighter sm:text-6xl">
+          <h1 className="mt-4 font-display text-[clamp(2.25rem,10vw,3.75rem)] font-semibold tracking-tighter sm:text-6xl">
             Học căng
             <br />
             chơi <span className="text-accent">giỏi</span>
@@ -52,7 +52,7 @@ export default function ChannelPage() {
           <SpotlightCard
             href={SITE.youtube.url}
             external
-            className="flex h-full flex-col justify-between rounded-2xl p-8"
+            className="flex h-full flex-col justify-between rounded-2xl p-6 sm:p-8"
           >
             <div className="flex items-start justify-between">
               <span className="glass flex h-11 w-11 items-center justify-center rounded-xl text-accent">
@@ -79,7 +79,7 @@ export default function ChannelPage() {
           <SpotlightCard
             href={SITE.tiktok.url}
             external
-            className="flex h-full flex-col justify-between rounded-2xl p-8"
+            className="flex h-full flex-col justify-between rounded-2xl p-6 sm:p-8"
           >
             <div className="flex items-start justify-between">
               <span className="glass flex h-11 w-11 items-center justify-center rounded-xl text-accent">
@@ -108,13 +108,13 @@ export default function ChannelPage() {
           <SpotlightCard
             href={SITE.facebook.url}
             external
-            className="flex items-center justify-between gap-6 rounded-2xl p-7"
+            className="flex items-center justify-between gap-4 rounded-2xl p-6 sm:gap-6 sm:p-7"
           >
-            <div className="flex items-center gap-4">
+            <div className="flex min-w-0 items-center gap-4">
               <span className="glass flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-accent">
                 <FacebookLogo size={24} weight="duotone" />
               </span>
-              <div>
+              <div className="min-w-0">
                 <h2 className="font-display text-xl font-semibold tracking-tight">
                   Facebook
                 </h2>
@@ -154,7 +154,7 @@ export default function ChannelPage() {
 
       <section aria-label="Ủng hộ kênh" className="mt-16">
         <Reveal>
-          <div className="glass grid gap-10 rounded-2xl p-8 md:grid-cols-[auto_1fr] md:items-center md:gap-12">
+          <div className="glass grid gap-8 rounded-2xl p-6 sm:p-8 md:grid-cols-[auto_1fr] md:items-center md:gap-12">
             <figure className="mx-auto w-full max-w-[210px]">
               <img
                 src="/qr-ung-ho.svg"
@@ -176,16 +176,16 @@ export default function ChannelPage() {
                 Code ở bên, hoặc:
               </p>
               <dl className="mt-6 max-w-md space-y-3 text-sm">
-                <div className="flex items-center justify-between gap-4 rounded-xl border border-line bg-card-strong px-4 py-3">
+                <div className="flex flex-col items-start gap-1 rounded-xl border border-line bg-card-strong px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                   <dt className="text-muted">🏦 Bank</dt>
-                  <dd className="flex items-center gap-2 font-mono font-semibold">
-                    MBBANK - 3001666888999
+                  <dd className="flex max-w-full min-w-0 items-center gap-2 font-mono font-semibold">
+                    <span className="min-w-0 break-all">MBBANK - 3001666888999</span>
                     <CopyButton value="3001666888999" />
                   </dd>
                 </div>
-                <div className="flex items-center justify-between gap-4 rounded-xl border border-line bg-card-strong px-4 py-3">
+                <div className="flex flex-col items-start gap-1 rounded-xl border border-line bg-card-strong px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                   <dt className="text-muted">👤 Chủ TK</dt>
-                  <dd className="font-mono font-semibold">TRAN DUY LAM</dd>
+                  <dd className="max-w-full break-all font-mono font-semibold">TRAN DUY LAM</dd>
                 </div>
               </dl>
             </div>

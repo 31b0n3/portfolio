@@ -116,6 +116,14 @@ body {
   }
 }
 
+/* Keep content readable on small screens even if the observer is delayed. */
+@media (max-width: 639px) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .sky {
   position: fixed;
   inset: 0;

@@ -72,7 +72,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
-      <body className="min-h-dvh flex flex-col font-sans">
+      <body className="flex min-h-dvh min-w-0 flex-col font-sans">
         <a
           href="#noi-dung"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-accent-contrast"
@@ -81,7 +81,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <SkyBackground />
         <Nav />
-        <main id="noi-dung" className="flex-1">
+        <main id="noi-dung" className="min-w-0 flex-1">
           {children}
         </main>
         <Footer />

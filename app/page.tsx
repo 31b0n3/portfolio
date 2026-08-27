@@ -12,8 +12,8 @@ import avatar from "../img/duy-lam.jpg";
 
 export default function Home() {
   return (
-    <div className="mx-auto max-w-6xl px-5 sm:px-8">
-      <section className="flex min-h-[calc(100dvh-4rem)] items-center py-16 sm:py-20">
+    <div className="mx-auto max-w-6xl px-4 sm:px-8">
+      <section className="flex min-h-[calc(100dvh-4rem)] items-center py-12 sm:py-20">
         <div className="grid w-full items-center gap-12 md:grid-cols-12">
           <div className="md:col-span-7">
             <Reveal>
@@ -22,7 +22,7 @@ export default function Home() {
               </p>
             </Reveal>
             <Reveal delay={90}>
-              <h1 className="mt-5 font-display text-5xl font-semibold leading-[1.05] tracking-tighter sm:text-6xl lg:text-7xl">
+              <h1 className="mt-5 font-display text-[clamp(2.25rem,11vw,3.75rem)] font-semibold leading-[1.05] tracking-tighter sm:text-6xl lg:text-7xl">
                 Xin chào, mình là
                 <br />
                 Duy Lâm{" "}
@@ -77,7 +77,7 @@ export default function Home() {
           <Reveal className="md:col-span-7">
             <SpotlightCard
               href="/security"
-              className="flex h-full min-h-[280px] flex-col justify-between rounded-2xl p-8"
+              className="flex h-full min-h-[280px] flex-col justify-between rounded-2xl p-6 sm:p-8"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -112,7 +112,7 @@ export default function Home() {
           <Reveal delay={120} className="md:col-span-5">
             <SpotlightCard
               href="/channel"
-              className="flex h-full min-h-[280px] flex-col justify-between rounded-2xl p-8"
+              className="flex h-full min-h-[280px] flex-col justify-between rounded-2xl p-6 sm:p-8"
             >
               <div>
                 <div className="flex items-center justify-between">

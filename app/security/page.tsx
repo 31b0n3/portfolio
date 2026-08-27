@@ -20,13 +20,13 @@ export default async function SecurityPage() {
   const collections = await getWriteupCollections();
 
   return (
-    <div className="mx-auto max-w-6xl px-5 pb-28 sm:px-8">
-      <section className="py-20 sm:py-24">
+    <div className="mx-auto max-w-6xl px-4 pb-28 sm:px-8">
+      <section className="py-16 sm:py-24">
         <Reveal>
           <p className="font-mono text-xs uppercase tracking-[0.22em] text-muted">
             ~/{SITE.nickname}
           </p>
-          <h1 className="mt-4 font-display text-4xl font-semibold tracking-tighter sm:text-6xl">
+          <h1 className="mt-4 font-display text-[clamp(2.25rem,10vw,3.75rem)] font-semibold tracking-tighter sm:text-6xl">
             Security & <span className="font-mono text-accent">PWN</span>
           </h1>
           <p className="mt-6 max-w-[60ch] leading-relaxed text-muted">
@@ -84,8 +84,8 @@ export default async function SecurityPage() {
                               size={17}
                               className="text-muted transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                             />
-                          </a>
-                          <p className="mt-1 font-mono text-[11px] text-muted">
+                            </a>
+                            <p className="mt-1 break-all font-mono text-[11px] text-muted">
                             {collection.path}
                           </p>
                           <ul className="mt-4 flex flex-wrap gap-2">
@@ -95,10 +95,12 @@ export default async function SecurityPage() {
                                   href={entry.href}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card-strong px-3 py-1.5 font-mono text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-fg"
+                                  className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-line bg-card-strong px-3 py-1.5 font-mono text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-fg"
                                 >
                                   <FolderOpen size={12} weight="duotone" />
-                                  {entry.title}
+                                  <span className="min-w-0 break-words">
+                                    {entry.title}
+                                  </span>
                                 </a>
                               </li>
                             ))}
@@ -169,7 +171,7 @@ export default async function SecurityPage() {
           <SpotlightCard
             href={SITE.writeup}
             external
-            className="flex min-h-[190px] flex-col justify-between rounded-2xl bg-gradient-to-br from-accent-soft to-transparent p-8"
+            className="flex min-h-[190px] flex-col justify-between rounded-2xl bg-gradient-to-br from-accent-soft to-transparent p-6 sm:p-8"
           >
             <div className="flex items-start justify-between">
               <span className="glass flex h-11 w-11 items-center justify-center rounded-xl text-accent">
@@ -195,7 +197,7 @@ export default async function SecurityPage() {
           <SpotlightCard
             href={SECURITY.pwnable.url}
             external
-            className="flex min-h-[190px] flex-col justify-between rounded-2xl p-8"
+            className="flex min-h-[190px] flex-col justify-between rounded-2xl p-6 sm:p-8"
           >
             <div className="flex items-start justify-between">
               <span className="glass flex h-11 w-11 items-center justify-center rounded-xl font-mono text-sm font-semibold text-accent">

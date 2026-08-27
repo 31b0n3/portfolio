@@ -24,7 +24,7 @@ export function SpotlightCard({
     el.style.setProperty("--my", `${e.clientY - r.top}px`);
   }
 
-  const cls = `spotlight lift glass group ${className}`;
+  const cls = `spotlight lift glass group min-w-0 ${className}`;
 
   if (external) {
     return (
