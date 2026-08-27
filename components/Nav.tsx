@@ -26,7 +26,7 @@ export function Nav() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-nav backdrop-blur-md">
+    <header className="relative sticky top-0 z-40 border-b border-line bg-nav backdrop-blur-md">
       <nav
         aria-label="Điều hướng chính"
         className="mx-auto flex min-h-16 max-w-6xl items-center justify-between px-4 py-3 sm:h-16 sm:px-8 sm:py-0"
@@ -64,19 +64,23 @@ export function Nav() {
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
             onClick={() => setMenuOpen((open) => !open)}
-            className="press glass flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted hover:text-fg sm:hidden"
+            className="press glass flex min-h-11 shrink-0 items-center gap-2 rounded-full px-3.5 text-xs font-semibold text-muted hover:text-fg sm:hidden"
           >
             {menuOpen ? (
-              <X size={18} weight="bold" />
+              <X size={17} weight="bold" />
             ) : (
-              <List size={18} weight="bold" />
+              <List size={17} weight="bold" />
             )}
+            <span>{menuOpen ? "Đóng" : "Menu"}</span>
           </button>
         </div>
       </nav>
       {menuOpen && (
-        <div id="mobile-navigation" className="border-t border-line sm:hidden">
-          <div className="mx-auto grid max-w-6xl gap-1 px-4 py-3">
+        <div
+          id="mobile-navigation"
+          className="absolute inset-x-4 top-full mt-2 rounded-2xl border border-line bg-card-strong p-2 shadow-[0_18px_44px_var(--shadow-tint)] backdrop-blur-xl sm:hidden"
+        >
+          <div className="mx-auto grid max-w-6xl gap-1">
             {LINKS.map((link) => {
               const active = linkIsActive(link.href);
               return (

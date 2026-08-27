@@ -33,5 +33,6 @@ export const SECURITY = {
 
 export const CALENDAR = {
   googleCalendarId: "gangunguoi07@gmail.com",
-  timezoneLabel: "Giờ hiển thị theo máy của bạn (VN +7).",
+  timezone: "Asia/Ho_Chi_Minh",
+  timezoneLabel: "Hiển thị theo giờ Việt Nam (UTC+7).",
 };

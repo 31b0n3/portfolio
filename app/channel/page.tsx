@@ -7,10 +7,14 @@ import {
   Broadcast,
 } from "@phosphor-icons/react/dist/ssr";
 import { Reveal } from "@/components/Reveal";
-import { StreamCalendar } from "@/components/StreamCalendar";
+import {
+  StreamCalendar,
+  type InitialCalendarEvent,
+} from "@/components/StreamCalendar";
 import { CopyButton } from "@/components/CopyButton";
 import { SpotlightCard } from "@/components/SpotlightCard";
-import { SITE } from "@/lib/config";
+import { CALENDAR, SITE } from "@/lib/config";
+import { parseICS, upcomingEvents } from "@/lib/ics";
 
 export const metadata: Metadata = {
   title: "Học căng chơi giỏi",
@@ -18,7 +22,42 @@ export const metadata: Metadata = {
     "Kênh học tập của Duy Lâm — video, lịch stream tự động từ Google Calendar và mọi nền tảng social.",
 };
 
-export default function ChannelPage() {
+export const revalidate = 300;
+
+async function getInitialCalendarEvents(): Promise<
+  InitialCalendarEvent[] | undefined
+> {
+  const id = CALENDAR.googleCalendarId.trim();
+  if (!id) return undefined;
+
+  try {
+    const response = await fetch(
+      `https://calendar.google.com/calendar/ical/${encodeURIComponent(id)}/public/basic.ics`,
+      { next: { revalidate: 300 }, redirect: "follow" }
+    );
+    if (!response.ok) return undefined;
+
+    const now = new Date();
+    const horizon = new Date(now);
+    horizon.setDate(horizon.getDate() + 42);
+
+    return upcomingEvents(parseICS(await response.text()), now, horizon, 12).map(
+      (event) => ({
+        uid: event.uid,
+        title: event.title,
+        start: event.start.toISOString(),
+        end: event.end?.toISOString() ?? null,
+        allDay: event.allDay,
+      })
+    );
+  } catch {
+    return undefined;
+  }
+}
+
+export default async function ChannelPage() {
+  const initialEvents = await getInitialCalendarEvents();
+
   return (
     <div className="mx-auto max-w-6xl px-4 pb-28 sm:px-8">
       <section className="py-16 sm:py-24">
@@ -148,7 +187,7 @@ export default function ChannelPage() {
           </div>
         </Reveal>
         <Reveal delay={100}>
-          <StreamCalendar />
+          <StreamCalendar initialEvents={initialEvents} />
         </Reveal>
       </section>
 

@@ -11,35 +11,90 @@ function fmtTime(d: Date) {
   return new Intl.DateTimeFormat("vi-VN", {
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: CALENDAR.timezone,
   }).format(d);
 }
 
+function calendarDate(d: Date) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    day: "2-digit",
+    month: "2-digit",
+    timeZone: CALENDAR.timezone,
+    year: "numeric",
+  }).formatToParts(d);
+  return {
+    day: Number(parts.find((part) => part.type === "day")?.value),
+    month: Number(parts.find((part) => part.type === "month")?.value),
+    year: Number(parts.find((part) => part.type === "year")?.value),
+  };
+}
+
 function fmtDayMonth(d: Date) {
-  return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
+  const { day, month } = calendarDate(d);
+  return `${String(day).padStart(2, "0")}/${String(month).padStart(2, "0")}`;
 }
 
 function fmtWeekday(d: Date) {
-  const s = new Intl.DateTimeFormat("vi-VN", { weekday: "long" }).format(d);
+  const s = new Intl.DateTimeFormat("vi-VN", {
+    timeZone: CALENDAR.timezone,
+    weekday: "long",
+  }).format(d);
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 function dayBadge(d: Date) {
   const today = new Date();
-  const a = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  const b = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  const diff = Math.round((a.getTime() - b.getTime()) / 86400000);
+  const a = calendarDate(d);
+  const b = calendarDate(today);
+  const eventDay = Date.UTC(a.year, a.month - 1, a.day);
+  const todayDay = Date.UTC(b.year, b.month - 1, b.day);
+  const diff = Math.round((eventDay - todayDay) / 86400000);
   if (diff === 0) return "Hôm nay";
   if (diff === 1) return "Mai";
   return null;
+}
+
+function calendarDayKey(d: Date) {
+  const { day, month, year } = calendarDate(d);
+  return `${year}-${month}-${day}`;
 }
 
 function isPlainLive(title: string) {
   return title.trim().toLowerCase() === "live";
 }
 
-export function StreamCalendar() {
-  const [status, setStatus] = useState<Status>("loading");
-  const [events, setEvents] = useState<CalEvent[]>([]);
+export type InitialCalendarEvent = {
+  uid: string;
+  title: string;
+  start: string;
+  end: string | null;
+  allDay: boolean;
+};
+
+function reviveEvents(initialEvents: InitialCalendarEvent[] | undefined) {
+  return (
+    initialEvents?.map((event) => ({
+      uid: event.uid,
+      title: event.title,
+      description: "",
+      start: new Date(event.start),
+      end: event.end ? new Date(event.end) : null,
+      allDay: event.allDay,
+    })) ?? []
+  );
+}
+
+export function StreamCalendar({
+  initialEvents,
+}: {
+  initialEvents?: InitialCalendarEvent[];
+}) {
+  const [status, setStatus] = useState<Status>(
+    initialEvents ? "ready" : "loading"
+  );
+  const [events, setEvents] = useState<CalEvent[]>(() =>
+    reviveEvents(initialEvents)
+  );
   const [tick, setTick] = useState(0);
 
   const hasId = CALENDAR.googleCalendarId.trim().length > 0;
@@ -62,8 +117,9 @@ export function StreamCalendar() {
   }, [hasId]);
 
   useEffect(() => {
+    if (initialEvents) return;
     load();
-  }, [load, tick]);
+  }, [initialEvents, load, tick]);
 
   if (!hasId) {
     return (
@@ -136,7 +192,7 @@ export function StreamCalendar() {
 
   const byDay = new Map<string, CalEvent[]>();
   for (const ev of events) {
-    const key = ev.start.toDateString();
+    const key = calendarDayKey(ev.start);
     const list = byDay.get(key);
     if (list) list.push(ev);
     else byDay.set(key, [ev]);

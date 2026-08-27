@@ -96,6 +96,8 @@ function parseDate(
     const s = Number(digits.slice(13, 15)) || 0;
     if (/[Zz]$/.test(v)) {
       date = new Date(Date.UTC(y, mo - 1, d, h, mi, s));
+    } else if (params["TZID"]?.toUpperCase() === "ASIA/HO_CHI_MINH") {
+      date = new Date(Date.UTC(y, mo - 1, d, h, mi, s) - 7 * 3600000);
     } else {
       date = new Date(y, mo - 1, d, h, mi, s);
     }
