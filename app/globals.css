@@ -1,26 +1,367 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --bg-base: #edf3fa;
+  --fg: #1c2333;
+  --fg-muted: #54627c;
+  --card: rgba(255, 255, 255, 0.55);
+  --card-strong: rgba(255, 255, 255, 0.8);
+  --nav-bg: rgba(237, 243, 250, 0.72);
+  --line: rgba(28, 35, 51, 0.14);
+  --accent: #ab5127;
+  --accent-contrast: #fff8f2;
+  --accent-soft: rgba(171, 81, 39, 0.12);
+  --shadow-tint: rgba(46, 58, 92, 0.16);
+  --inner-highlight: rgba(255, 255, 255, 0.65);
+}
+
+html.dark {
+  color-scheme: dark;
+  --bg-base: #11141f;
+  --fg: #e8ebf4;
+  --fg-muted: #97a0ba;
+  --card: rgba(24, 28, 46, 0.55);
+  --card-strong: rgba(28, 33, 54, 0.84);
+  --nav-bg: rgba(17, 20, 31, 0.66);
+  --line: rgba(232, 235, 244, 0.13);
+  --accent: #e08a5e;
+  --accent-contrast: #20120a;
+  --accent-soft: rgba(224, 138, 94, 0.14);
+  --shadow-tint: rgba(0, 0, 0, 0.45);
+  --inner-highlight: rgba(255, 255, 255, 0.09);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg-base);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-card: var(--card);
+  --color-card-strong: var(--card-strong);
+  --color-nav: var(--nav-bg);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-accent-soft: var(--accent-soft);
+  --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-display: var(--font-space-grotesk), ui-sans-serif, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--fg);
+  background-color: var(--bg-base);
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--fg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.glass {
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow:
+    inset 0 1px 0 var(--inner-highlight),
+    0 8px 28px var(--shadow-tint);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.lift {
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.35s ease;
+}
+
+.lift:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    inset 0 1px 0 var(--inner-highlight),
+    0 18px 44px var(--shadow-tint);
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--line));
+}
+
+.press {
+  transition: transform 0.15s ease;
+}
+.press:active {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition:
+      opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal.is-in {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sky-day,
+.sky-dusk,
+.sun,
+.stars,
+.cloud,
+.grain {
+  position: absolute;
+  border-radius: 9999px;
+}
+
+.sky-day {
+  inset: -10%;
+  border-radius: 0;
+  background: linear-gradient(
+    180deg,
+    #9fc3ec 0%,
+    #c8dcf2 34%,
+    #f2d9c4 62%,
+    #f8e7cd 80%,
+    #fdf3e0 100%
+  );
+  opacity: 1;
+}
+
+.sky-dusk {
+  inset: -10%;
+  border-radius: 0;
+  background: linear-gradient(
+    180deg,
+    #0b0e1a 0%,
+    #141a30 42%,
+    #232a4d 64%,
+    #59405c 84%,
+    #8a5a5a 100%
+  );
+  opacity: 0;
+}
+
+html.dark .sky-day {
+  opacity: 0;
+}
+html.dark .sky-dusk {
+  opacity: 1;
+}
+
+.sun {
+  width: 44vmin;
+  height: 44vmin;
+  right: 8vw;
+  bottom: -14vmin;
+  animation: breathe 9s ease-in-out infinite;
+  background: radial-gradient(
+    circle,
+    rgba(255, 236, 190, 0.95) 0%,
+    rgba(255, 205, 140, 0.5) 42%,
+    rgba(255, 190, 130, 0) 70%
+  );
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+html.dark .sun {
+  right: auto;
+  left: 10vw;
+  bottom: -20vmin;
+  background: radial-gradient(
+    circle,
+    rgba(245, 170, 140, 0.4) 0%,
+    rgba(200, 110, 110, 0.16) 45%,
+    rgba(120, 70, 100, 0) 72%
+  );
+}
+
+.stars {
+  inset: 0;
+  border-radius: 0;
+  opacity: 0;
+  background-image:
+    radial-gradient(1.4px 1.4px at 18% 22%, rgba(255, 255, 255, 0.9), transparent 100%),
+    radial-gradient(1px 1px at 42% 12%, rgba(255, 255, 255, 0.75), transparent 100%),
+    radial-gradient(1.6px 1.6px at 63% 28%, rgba(255, 244, 230, 0.9), transparent 100%),
+    radial-gradient(1px 1px at 81% 15%, rgba(255, 255, 255, 0.7), transparent 100%),
+    radial-gradient(1.2px 1.2px at 30% 42%, rgba(255, 255, 255, 0.6), transparent 100%),
+    radial-gradient(1.8px 1.8px at 90% 38%, rgba(255, 238, 220, 0.85), transparent 100%),
+    radial-gradient(1px 1px at 8% 55%, rgba(255, 255, 255, 0.55), transparent 100%),
+    radial-gradient(1.2px 1.2px at 55% 48%, rgba(255, 255, 255, 0.65), transparent 100%);
+  background-size: 640px 640px;
+  background-repeat: repeat;
+}
+
+html.dark .stars {
+  opacity: 1;
+  animation: twinkle 7s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.cloud {
+  height: 9vmin;
+  filter: blur(26px);
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.cloud.c1 {
+  width: 34vmin;
+  top: 16%;
+  animation: drift 130s ease-in-out infinite alternate;
+}
+.cloud.c2 {
+  width: 46vmin;
+  top: 34%;
+  opacity: 0.7;
+  animation: drift 175s ease-in-out infinite alternate-reverse;
+}
+.cloud.c3 {
+  width: 28vmin;
+  top: 58%;
+  opacity: 0.5;
+  animation: drift 150s ease-in-out infinite alternate;
+}
+
+html.dark .cloud {
+  background: rgba(190, 205, 255, 0.09);
+}
+
+.shooting-star {
+  top: 14%;
+  left: 58%;
+  width: 130px;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.95), transparent);
+  transform: rotate(-32deg);
+  opacity: 0;
+}
+
+html.dark .shooting-star {
+  animation: shoot 9s ease-in 4s infinite;
+}
+
+@keyframes shoot {
+  0% {
+    transform: translateX(0) translateY(0) rotate(-32deg);
+    opacity: 0;
+  }
+  3% {
+    opacity: 0.9;
+  }
+  9% {
+    transform: translateX(-24vw) translateY(13vw) rotate(-32deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(-24vw) translateY(13vw) rotate(-32deg);
+    opacity: 0;
+  }
+}
+
+.spotlight {
+  position: relative;
+}
+
+.spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent) 15%, transparent),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.spotlight:hover::after {
+  opacity: 1;
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-12vw);
+  }
+  to {
+    transform: translateX(108vw);
+  }
+}
+
+.grain {
+  inset: 0;
+  border-radius: 0;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.scroll-cue {
+  animation: cue 2.2s ease-in-out infinite;
+}
+
+@keyframes cue {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(8px);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud,
+  html.dark .stars,
+  html.dark .shooting-star,
+  .sun,
+  .scroll-cue {
+    animation: none !important;
+  }
+  .lift:hover {
+    transform: none;
+  }
 }
