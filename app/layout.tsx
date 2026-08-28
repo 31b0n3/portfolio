@@ -59,7 +59,7 @@ export const viewport: Viewport = {
   ],
 };
 
-const themeInit = `(function(){try{var t=localStorage.getItem("theme");var d=t?t==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.classList.toggle("dark",d);}catch(e){}})();`;
+const themeInit = `(function(){function sync(d){var r=document.documentElement;if(d){r.classList.add("dark");}else{r.classList.remove("dark");}var c=document.querySelectorAll("[data-theme-toggle]");for(var i=0;i<c.length;i++){c[i].setAttribute("aria-label",d?"Chuyển sang chế độ sáng":"Chuyển sang chế độ tối");}}var d=false;try{var t=localStorage.getItem("theme");d=t?t==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;}catch(e){}sync(d);document.addEventListener("DOMContentLoaded",function(){sync(document.documentElement.classList.contains("dark"));});document.addEventListener("click",function(e){var n=e.target;while(n&&n!==document&&!(n.hasAttribute&&n.hasAttribute("data-theme-toggle"))){n=n.parentNode;}if(!n||n===document){return;}var d=!document.documentElement.classList.contains("dark");sync(d);try{localStorage.setItem("theme",d?"dark":"light");}catch(e){}});})();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

@@ -54,6 +54,44 @@ html {
   scroll-behavior: smooth;
 }
 
+.touch-target {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-menu > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.mobile-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.mobile-menu-open,
+.theme-icon-light {
+  display: none;
+}
+
+.mobile-menu[open] .mobile-menu-closed {
+  display: none;
+}
+
+.mobile-menu[open] .mobile-menu-open,
+html.dark .theme-icon-light {
+  display: inline-flex;
+}
+
+html.dark .theme-icon-dark {
+  display: none;
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .glass {
+    background: var(--card-strong);
+  }
+}
+
 body {
   color: var(--fg);
   background-color: var(--bg-base);
