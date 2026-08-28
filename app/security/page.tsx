@@ -31,7 +31,7 @@ export default async function SecurityPage() {
           </h1>
           <p className="mt-6 max-w-[60ch] leading-relaxed text-muted">
             Mình là sinh viên An toàn thông tin, tập trung vào binary
-            exploitation. Đây là nơi gom các ghi chép và write-up mình viết
+            exploitation. Đây là nơi các ghi chép và write-up mình viết
             trong quá trình luyện PWN.
           </p>
         </Reveal>

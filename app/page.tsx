@@ -33,7 +33,7 @@ export default function Home() {
             </Reveal>
             <Reveal delay={180}>
               <p className="mt-6 max-w-[52ch] leading-relaxed text-muted">
-                Sinh viên An toàn thông tin đang luyện PWN — và kể lại hành
+                Sinh viên An toàn thông tin đang luyện PWN — và đăng tải hành
                 trình học trên kênh YouTube của mình.
               </p>
             </Reveal>
@@ -90,8 +90,7 @@ export default function Home() {
                   Thế giới Security
                 </h2>
                 <p className="mt-3 max-w-[46ch] leading-relaxed text-muted">
-                  Hành trình học an toàn thông tin và binary exploitation — lộ
-                  trình, công cụ, write-up.
+                  Hành trình học an toàn thông tin và binary exploitation, write-up.
                 </p>
                 <pre className="mt-6 hidden select-none font-mono text-[13px] leading-relaxed text-muted/80 sm:block" aria-hidden>
                   <span className="text-accent">$</span> whoami{"\n"}

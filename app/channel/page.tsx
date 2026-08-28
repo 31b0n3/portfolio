@@ -107,7 +107,7 @@ export default async function ChannelPage() {
                 {SITE.youtube.name}
               </h2>
               <p className="mt-2 max-w-[44ch] text-sm leading-relaxed text-muted">
-                Video bài giảng, hành trình học và kỷ yếu — đăng đều đặn trên
+                Video bài giảng, hành trình học — livestream trên
                 YouTube.
               </p>
             </div>
@@ -137,7 +137,7 @@ export default async function ChannelPage() {
                 {SITE.tiktok.handle}
               </p>
               <p className="mt-2 text-sm leading-relaxed text-muted">
-                Đoản clip ngắn — mẹo học, khoảnh khắc vui.
+                Những chiếc clip khoảnh khắc xung quanh mình.
               </p>
             </div>
           </SpotlightCard>
@@ -158,7 +158,7 @@ export default async function ChannelPage() {
                   Facebook
                 </h2>
                 <p className="mt-1 text-sm leading-relaxed text-muted">
-                  Kết nối và cập nhật nhanh ngoài video.
+                  Kết nối với mình.
                 </p>
               </div>
             </div>
@@ -239,10 +239,9 @@ export default async function ChannelPage() {
               Vì sao có kênh này?
             </h2>
             <p className="mt-4 leading-relaxed text-muted">
-              Mình tin rằng cách giữ kiến thức lâu nhất là dạy lại cho người
-              khác. “Học căng chơi giỏi” là nhật ký học tập công khai — mình học
-              trước, chưng cất lại thành video dễ hiểu, rồi cùng nhau tiến bộ.
-              Căng thì học, chơi thì cũng căng.
+              Trước đây mình rất lười học và kỷ luật. “Học căng chơi giỏi” là kênh mình lập ra 
+              để khiến mình kỉ luật hơn, từ đó muốn lan truyền tinh thần với mọi người, cùng nhau tiến bộ.
+              Trong tương lai sẽ có nhiều nội dung khác ngoài livestream.
             </p>
           </div>
         </Reveal>
