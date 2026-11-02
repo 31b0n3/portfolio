@@ -107,7 +107,7 @@ export default async function ChannelPage() {
                 {SITE.youtube.name}
               </h2>
               <p className="mt-2 max-w-[44ch] text-sm leading-relaxed text-muted">
-                Video bài giảng, hành trình học — livestream trên
+                Hành trình học — livestream trên
                 YouTube.
               </p>
             </div>
@@ -181,7 +181,7 @@ export default async function ChannelPage() {
                 Lịch stream
               </h2>
               <p className="text-sm text-muted">
-                Tự đồng bộ từ Google Calendar của mình.
+                Lịch tự động cập nhật (DELAY BẮT ĐẦU LIVESTREAM TỐI ĐA 20 PHÚT).
               </p>
             </div>
           </div>
