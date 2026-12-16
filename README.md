@@ -55,6 +55,24 @@ Checklist online tách riêng khỏi dữ liệu .obs-todo/state.json trên Wind
 
 Trang overlay nền trong suốt tự nhận thay đổi khoảng mỗi giây. Giữ máy chủ cục bộ chạy khi stream; danh sách lưu ở `.obs-todo/state.json`, không đồng bộ lên web. Không nhập thông tin riêng tư vào những mục bạn định cho người xem thấy. [Tài liệu Browser Source của OBS](https://obsproject.com/kb/browser-source).
 
+## Viết bài trong repo portfolio
+
+Mỗi bài nằm trong một thư mục dưới `blog/` (tên thư mục chính là slug của URL):
+
+```text
+blog/
+  ghi-chu-cua-toi/
+    README.md
+    img/
+      so-do.png
+```
+
+Trong `README.md`, dòng đầu là `# Tên bài`, đoạn đầu ngắn là lời giới thiệu, các đề mục `##` và `###` tạo mục lục. Chèn ảnh trên một dòng riêng bằng `![Mô tả ảnh](./img/so-do.png)`. Tên ảnh dùng chữ Latin không dấu, số, `-`, `_`; chấp nhận PNG, JPG/JPEG, WebP và GIF tối đa 8 MiB mỗi tệp. Ảnh từ Notion không được tải ngầm; dùng tệp đã chọn để xuất bản.
+
+Không cần `index.json`, không cần chỉnh code khi thêm bài. Commit rồi push vào nhánh production mà Vercel đang theo dõi; bản build mới tự liệt kê bài ở `/blog` và tạo trang `/blog/ghi-chu-cua-toi`. Nếu chỉ sửa Notion hoặc chưa commit/push, blog online không đổi.
+
+Các bài PWN trong thư mục này là bản biên tập để đọc trên blog. Trang Notion gốc không thay đổi. Chỉ đặt nội dung muốn công khai trong thư mục này.
+
 ## Đăng bài Markdown từ GitHub
 
 Trong repo `31b0n3/write-up`, nhánh `main`, tạo thư mục xuất bản `portfolio-notes/`. Blog không lấy nội dung từ `PWNTrain/`. Chỉ đưa vào thư mục này các bài đã soát, như ghi chú học tập, phân tích phòng thủ hoặc dự án; không đưa mã, ảnh hoặc hướng dẫn khai thác vào luồng xuất bản.

@@ -4,6 +4,7 @@ import { ArrowDownRight, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { SpotlightCard } from "@/components/SpotlightCard";
 import { notes, readingMinutes } from "@/lib/notes";
 import { getPublicationIndex } from "@/lib/publication";
+import { repositoryPosts } from "@/lib/repository-blog";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -14,6 +15,7 @@ export const revalidate = 300;
 
 export default async function BlogPage() {
   const publication = await getPublicationIndex();
+  const posts = repositoryPosts().filter((post) => !notes.some((note) => note.slug === post.slug));
   return (
     <div className="mx-auto max-w-6xl px-4 pb-20 sm:px-8">
       <header className="max-w-3xl py-12 sm:py-20">
@@ -21,6 +23,19 @@ export default async function BlogPage() {
         <h1 className="mt-4 font-display text-[clamp(3rem,13vw,6rem)] font-semibold leading-none tracking-[-.068em]">Ghi chép<span className="text-accent">.</span></h1>
         <p className="mt-5 max-w-[55ch] text-base leading-relaxed text-muted sm:text-lg">Bài viết tổng hợp về cách học, gỡ lỗi và những dự án nhỏ. Đọc trực tiếp ở đây, không cần rời portfolio.</p>
       </header>
+      {posts.length > 0 && <section aria-labelledby="pwn-notes" className="mb-11">
+        <p className="font-mono text-xs uppercase tracking-[.15em] text-accent">Sổ tay kỹ thuật</p>
+        <h2 id="pwn-notes" className="mt-2 font-display text-3xl font-semibold tracking-tight">Ghi chú PWN</h2>
+        <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+          {posts.map((post) => <li key={post.slug} className="min-w-0">
+            <SpotlightCard href={"/blog/" + post.slug} className="flex h-full flex-col gap-3 rounded-3xl p-5 sm:p-6">
+              <div className="flex items-start justify-between gap-3"><h3 className="font-display text-xl font-semibold [overflow-wrap:anywhere]">{post.title}</h3><ArrowUpRight size={18} aria-hidden className="shrink-0 text-accent" /></div>
+              {post.summary && <p className="text-sm leading-relaxed text-muted">{post.summary}</p>}
+              <p className="mt-auto font-mono text-xs text-muted">{post.minutes} phút đọc</p>
+            </SpotlightCard>
+          </li>)}
+        </ul>
+      </section>}
       {publication.entries.length > 0 && (
         <section aria-labelledby="github-notes" className="mb-11">
           <p className="font-mono text-xs uppercase tracking-[.15em] text-accent">Đồng bộ từ GitHub</p>

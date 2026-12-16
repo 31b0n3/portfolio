@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  outputFileTracingIncludes: {
+    "/blog": ["./blog/*/README.md"],
+  },
 };
 
 export default nextConfig;

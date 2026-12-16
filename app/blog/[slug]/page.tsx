@@ -4,22 +4,28 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { ReadingProgress } from "@/components/ReadingProgress";
 import { notes, readingMinutes } from "@/lib/notes";
+import { repositoryPost, repositoryPosts } from "@/lib/repository-blog";
+import { RepositoryArticle } from "@/components/RepositoryArticle";
 
 type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return notes.map((note) => ({ slug: note.slug }));
+  return [...new Set([...notes.map((note) => note.slug), ...repositoryPosts().map((post) => post.slug)])].map((slug) => ({ slug }));
 }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const note = notes.find((item) => item.slug === slug);
+  const note = notes.find((item) => item.slug === slug) ?? repositoryPost(slug);
   return note ? { title: note.title, description: note.summary } : {};
 }
 
 export default async function NotePage({ params }: Props) {
   const { slug } = await params;
   const note = notes.find((item) => item.slug === slug);
-  if (!note) notFound();
+  if (!note) {
+    const post = repositoryPost(slug);
+    if (!post) notFound();
+    return <RepositoryArticle post={post} />;
+  }
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-20 pt-9 sm:px-8 sm:pt-14">
