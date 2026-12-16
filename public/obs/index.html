@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bàn học lên sóng · 31b0n3</title>
+  <link rel="stylesheet" href="/obs/style.css">
+  <script src="/obs/app.js" defer></script>
+</head>
+<body class="editor">
+  <main class="desk">
+    <header class="intro">
+      <p class="eyebrow"><span class="signal"></span> 31b0n3 / STUDY DESK</p>
+      <h1>Bàn học lên sóng<span>.</span></h1>
+      <p>Viết kế hoạch cho buổi học, tick từng việc và để người xem theo dõi tiến độ trên stream.</p>
+    </header>
+    <noscript><p class="panel">Bật JavaScript để chỉnh to-do list và cập nhật overlay.</p></noscript>
+    <section id="offline" class="panel">
+      <h2>Mở bảng điều khiển trên máy chạy OBS</h2>
+      <p>Trong thư mục portfolio, chạy <code>npm run obs</code>. Sau đó mở bảng điều khiển cục bộ.</p>
+      <a class="button primary" href="http://127.0.0.1:3211/">Mở bảng điều khiển</a>
+      <button type="button" id="retry" hidden>Thử lại kết nối</button>
+    </section>
+    <div id="studio" class="studio" hidden>
+      <section class="panel controls" aria-label="Điều khiển to-do list">
+        <form id="settings">
+          <label for="board-title">Tiêu đề trên stream</label>
+          <div class="line"><input id="board-title" maxlength="52" required><button type="submit">Lưu</button></div>
+        </form>
+        <div class="appearance">
+          <label for="theme">Màu nhấn</label>
+          <select id="theme"><option value="peach">Đào ấm</option><option value="jade">Xanh ngọc</option><option value="lilac">Tím oải hương</option></select>
+          <label class="check option"><input type="checkbox" id="hide-done"> Ẩn việc đã xong trên OBS</label>
+        </div>
+        <form id="task-form">
+          <label for="task-text">Việc cần làm</label>
+          <div class="line"><input id="task-text" maxlength="120" placeholder="Ví dụ: Ôn lại bài hôm qua" required><button class="primary" type="submit">Thêm việc</button></div>
+        </form>
+        <p id="save-status" role="status" aria-live="polite"></p>
+        <ol id="editor-tasks" class="editor-tasks" aria-label="Danh sách việc cần làm"></ol>
+        <p id="editor-empty">Chưa có việc nào. Thêm việc đầu tiên để xem overlay.</p>
+        <div class="actions"><button id="clear-done" type="button">Dọn việc đã xong</button><button id="undo" type="button" disabled>Hoàn tác</button></div>
+      </section>
+      <section class="panel preview">
+        <p class="eyebrow">XEM TRƯỚC</p>
+        <h2>Những gì người xem thấy</h2>
+        <div class="mock-scene"><iframe id="preview" title="Bản xem trước overlay"></iframe></div>
+        <label for="source-url">URL cho OBS Browser Source</label>
+        <div class="line"><input id="source-url" readonly><button class="primary" id="copy-url" type="button">Sao chép</button></div>
+        <p id="copy-status" role="status"></p>
+        <p class="hint">Trong OBS: <strong>Sources → + → Browser</strong>. Dán URL, để <strong>Local file</strong> tắt và đặt <strong>480 × 600</strong>. Kéo overlay vào góc bạn muốn và giữ máy chủ cục bộ chạy.</p>
+        <p class="hint">Danh sách chỉ lưu trên máy này. Việc bạn thêm sẽ xuất hiện trên stream khi overlay đang bật.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

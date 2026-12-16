@@ -42,8 +42,7 @@ function fmtWeekday(d: Date) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-function dayBadge(d: Date) {
-  const today = new Date();
+function dayBadge(d: Date, today: Date) {
   const a = calendarDate(d);
   const b = calendarDate(today);
   const eventDay = Date.UTC(a.year, a.month - 1, a.day);
@@ -96,6 +95,14 @@ export function StreamCalendar({
     reviveEvents(initialEvents)
   );
   const [tick, setTick] = useState(0);
+  const [clock, setClock] = useState<Date | null>(null);
+  useEffect(() => {
+    const sync = () => setClock(new Date());
+    sync();
+    const timer = window.setInterval(sync, 30000);
+    document.addEventListener('visibilitychange', sync);
+    return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', sync); };
+  }, []);
 
   const hasId = CALENDAR.googleCalendarId.trim().length > 0;
 
@@ -160,10 +167,8 @@ export function StreamCalendar({
     return (
       <div className="glass flex flex-col items-center gap-4 rounded-2xl px-8 py-12 text-center">
         <WarningCircle size={28} weight="duotone" className="text-accent" />
-        <p className="text-sm leading-relaxed text-muted">
-          Không lấy được lịch từ Google Calendar. Kiểm tra lại Calendar ID trong{" "}
-          <code className="font-mono">lib/config.ts</code> và đảm bảo lịch đã ở
-          chế độ công khai.
+        <p role="alert" className="text-sm leading-relaxed text-muted">
+          Chưa tải được lịch phát trực tiếp. Bạn có thể thử lại sau ít phút.
         </p>
         <button
           type="button"
@@ -203,7 +208,7 @@ export function StreamCalendar({
       <ul className="space-y-2.5">
         {[...byDay.entries()].map(([key, evs]) => {
           const day = evs[0].start;
-          const badge = dayBadge(day);
+          const badge = clock && dayBadge(day, clock);
           return (
             <li key={key} className="glass rounded-2xl px-5 py-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -220,10 +225,10 @@ export function StreamCalendar({
                 </div>
                 <ul className="flex flex-wrap gap-2">
                   {evs.map((ev) => {
-                    const now = new Date();
+                    const now = clock;
                     const ongoing =
-                      ev.start <= now &&
-                      (!ev.end || now < ev.end) &&
+                      now !== null && ev.start <= now &&
+                      now.getTime() < (ev.end?.getTime() ?? ev.start.getTime() + 3600000) &&
                       !ev.allDay;
                     return (
                       <li

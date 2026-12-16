@@ -33,7 +33,7 @@ async function getInitialCalendarEvents(): Promise<
   try {
     const response = await fetch(
       `https://calendar.google.com/calendar/ical/${encodeURIComponent(id)}/public/basic.ics`,
-      { next: { revalidate: 300 }, redirect: "follow" }
+      { next: { revalidate: 300 }, redirect: "follow", signal: AbortSignal.timeout(6000) }
     );
     if (!response.ok) return undefined;
 
@@ -60,33 +60,46 @@ export default async function ChannelPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-28 sm:px-8">
-      <section className="py-16 sm:py-24">
+      <section className="grid items-center gap-8 py-12 sm:py-16 lg:grid-cols-[1fr_minmax(260px,360px)] lg:gap-16">
         <Reveal>
-          <p className="font-mono text-xs uppercase tracking-[0.22em] text-muted">
-            {SITE.youtube.handle}
-          </p>
-          <h1 className="mt-4 font-display text-[clamp(2.25rem,10vw,3.75rem)] font-semibold tracking-tighter sm:text-6xl">
-            Học căng
-            <br />
-            chơi <span className="text-accent">giỏi</span>
-          </h1>
-          <p className="mt-6 max-w-[58ch] leading-relaxed text-muted">
-            Kênh YouTube học tập của mình — nơi mình vừa học vừa chia sẻ: từ an
-            toàn thông tin tới những môn đang ôn. Học nghiêm túc, chơi hết mình.
-          </p>
-          <a
-            href={SITE.youtube.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="press mt-8 inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-contrast"
-          >
-            <YoutubeLogo size={18} weight="fill" />
-            Xem trên YouTube
-          </a>
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted">{SITE.youtube.handle}</p>
+          <h1 className="mt-4 font-display text-[clamp(2.5rem,10vw,4.75rem)] font-semibold leading-[1.08] tracking-tighter">Học căng<br />chơi <span className="text-accent">giỏi</span></h1>
+          <p className="mt-5 max-w-[48ch] leading-relaxed text-muted">Mình mở kênh để có thêm động lực ngồi vào bàn mỗi ngày. Nếu bạn cũng đang tìm một người học cùng, hẹn gặp bạn trong buổi livestream tới nhé.</p>
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <a href="#lich-stream" className="press inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-accent-contrast"><Broadcast size={18} aria-hidden />Xem lịch stream</a>
+            <a href={SITE.youtube.url} target="_blank" rel="noopener noreferrer" className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-card-strong px-5 text-sm font-semibold"><YoutubeLogo size={18} weight="fill" aria-hidden />YouTube<ArrowUpRight size={14} aria-hidden /></a>
+          </div>
+        </Reveal>
+        <aside className="glass rounded-3xl p-6 sm:p-7">
+          <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent">Studio · OBS</p>
+          <h2 className="mt-3 font-display text-2xl font-semibold tracking-tight">Bàn học lên sóng</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted">To-do list hiện trên stream, tách riêng phần chỉnh sửa và phần người xem nhìn thấy.</p>
+          <a href="/obs/index.html" className="press mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-card-strong px-4 text-sm font-semibold">Mở to-do cho OBS<ArrowUpRight size={16} aria-hidden /></a>
+        </aside>
+      </section>
+
+      <section id="lich-stream" aria-label="Lịch stream" className="scroll-mt-24">
+        <Reveal>
+          <div className="mb-8 flex items-center gap-3">
+            <span className="glass flex h-10 w-10 items-center justify-center rounded-xl text-accent">
+              <Broadcast size={20} weight="duotone" />
+            </span>
+            <div>
+              <h2 className="font-display text-2xl font-semibold tracking-tight">
+                Lịch stream
+              </h2>
+              <p className="text-sm text-muted">
+                Giờ Việt Nam. Mình có thể lên sóng muộn tối đa 20 phút so với lịch.
+              </p>
+            </div>
+          </div>
+        </Reveal>
+        <Reveal delay={100}>
+          <StreamCalendar initialEvents={initialEvents} />
         </Reveal>
       </section>
 
-      <section aria-label="Nền tảng" className="grid gap-6 md:grid-cols-5">
+      <section aria-label="Nền tảng" className="mt-16 grid gap-6 md:grid-cols-5">
         <Reveal className="md:col-span-3">
           <SpotlightCard
             href={SITE.youtube.url}
@@ -170,27 +183,6 @@ export default async function ChannelPage() {
         </Reveal>
       </section>
 
-      <section aria-label="Lịch stream" className="mt-16">
-        <Reveal>
-          <div className="mb-8 flex items-center gap-3">
-            <span className="glass flex h-10 w-10 items-center justify-center rounded-xl text-accent">
-              <Broadcast size={20} weight="duotone" />
-            </span>
-            <div>
-              <h2 className="font-display text-2xl font-semibold tracking-tight">
-                Lịch stream
-              </h2>
-              <p className="text-sm text-muted">
-                Lịch tự động cập nhật (DELAY BẮT ĐẦU LIVESTREAM TỐI ĐA 20 PHÚT).
-              </p>
-            </div>
-          </div>
-        </Reveal>
-        <Reveal delay={100}>
-          <StreamCalendar initialEvents={initialEvents} />
-        </Reveal>
-      </section>
-
       <section aria-label="Ủng hộ kênh" className="mt-16">
         <Reveal>
           <div className="glass grid gap-8 rounded-2xl p-6 sm:p-8 md:grid-cols-[auto_1fr] md:items-center md:gap-12">
@@ -211,8 +203,7 @@ export default async function ChannelPage() {
                 ☕ Ủng Hộ / Support
               </h2>
               <p className="mt-3 max-w-[48ch] text-sm leading-relaxed text-muted">
-                Nếu bạn yêu thích kênh, có thể mời mình một ly cà phê qua QR
-                Code ở bên, hoặc:
+                Nếu muốn mời mình một ly cà phê, bạn có thể quét mã QR hoặc sao chép số tài khoản.
               </p>
               <dl className="mt-6 max-w-md space-y-3 text-sm">
                 <div className="flex flex-col items-start gap-1 rounded-xl border border-line bg-card-strong px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">

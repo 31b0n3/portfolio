@@ -1,164 +1,69 @@
 import Image from "next/image";
-import {
-  ArrowRight,
-  TerminalWindow,
-  YoutubeLogo,
-  GithubLogo,
-} from "@phosphor-icons/react/dist/ssr";
-import { Reveal } from "@/components/Reveal";
+import Link from "next/link";
+import { ArrowRight, BookOpenText, Broadcast, TerminalWindow, YoutubeLogo } from "@phosphor-icons/react/dist/ssr";
 import { SpotlightCard } from "@/components/SpotlightCard";
 import { SITE } from "@/lib/config";
 import avatar from "../img/duy-lam.jpg";
 
+const routes = [
+  { href: "/security", Icon: TerminalWindow, title: "Security & Pwn", detail: "Ghi chép từ những bài mình đã giải và hồ sơ luyện tập.", mark: "~/security" },
+  { href: "/channel", Icon: YoutubeLogo, title: SITE.youtube.name, detail: "Xem lịch stream và ghé kênh YouTube để học cùng mình.", mark: "~/channel" },
+];
+
 export default function Home() {
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-8">
-      <section className="flex min-h-[calc(100dvh-4rem)] items-center py-12 sm:py-20">
-        <div className="grid w-full items-center gap-12 md:grid-cols-12">
-          <div className="md:col-span-7">
-            <Reveal>
-              <p className="font-mono text-xs uppercase tracking-[0.22em] text-muted">
-                An toàn thông tin · PWN · Học tập
-              </p>
-            </Reveal>
-            <Reveal delay={90}>
-              <h1 className="mt-5 font-display text-[clamp(2.25rem,11vw,3.75rem)] font-semibold leading-[1.05] tracking-tighter sm:text-6xl lg:text-7xl">
-                Xin chào, mình là
-                <br />
-                Duy Lâm{" "}
-                <span className="font-mono text-3xl font-medium text-accent sm:text-4xl">
-                  /{SITE.nickname}
-                </span>
-              </h1>
-            </Reveal>
-            <Reveal delay={180}>
-              <p className="mt-6 max-w-[52ch] leading-relaxed text-muted">
-                Sinh viên An toàn thông tin đang luyện PWN — và đăng tải hành
-                trình học trên kênh YouTube của mình.
-              </p>
-            </Reveal>
-            <Reveal delay={260}>
-              <div className="scroll-cue mt-14 w-fit text-muted" aria-hidden>
-                <ArrowRight size={22} className="-rotate-90" />
-              </div>
-            </Reveal>
-          </div>
-
-          <div className="md:col-span-5">
-            <Reveal delay={220}>
-              <figure className="relative mx-auto w-full max-w-[360px] lg:max-w-[400px]">
-                <div
-                  aria-hidden
-                  className="absolute -inset-3 -rotate-2 rounded-[28px] bg-gradient-to-br from-accent-soft to-transparent"
-                />
-                <Image
-                  src={avatar}
-                  alt="Chân dung của Duy Lâm (31b0n3)"
-                  placeholder="blur"
-                  preload
-                  className="relative aspect-square w-full rounded-[24px] object-cover shadow-[0_18px_44px_var(--shadow-tint)] ring-1 ring-line"
-                />
-                <figcaption className="glass absolute -bottom-5 left-5 flex flex-col rounded-xl px-4 py-2.5">
-                  <span className="text-sm font-semibold leading-tight">
-                    {SITE.displayName}
-                  </span>
-                  <span className="font-mono text-[11px] text-accent">
-                    /{SITE.nickname}
-                  </span>
-                </figcaption>
-              </figure>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      <section aria-label="Hai thế giới" className="pb-28 pt-4">
-        <div className="grid gap-6 md:grid-cols-12">
-          <Reveal className="md:col-span-7">
-            <SpotlightCard
-              href="/security"
-              className="flex h-full min-h-[280px] flex-col justify-between rounded-2xl p-6 sm:p-8"
-            >
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="glass flex h-11 w-11 items-center justify-center rounded-xl text-accent">
-                    <TerminalWindow size={22} weight="duotone" />
-                  </span>
-                  <code className="font-mono text-xs text-muted">~/security</code>
-                </div>
-                <h2 className="mt-6 font-display text-3xl font-semibold tracking-tight">
-                  Thế giới Security
-                </h2>
-                <p className="mt-3 max-w-[46ch] leading-relaxed text-muted">
-                  Hành trình học an toàn thông tin và binary exploitation, write-up.
-                </p>
-                <pre className="mt-6 hidden select-none font-mono text-[13px] leading-relaxed text-muted/80 sm:block" aria-hidden>
-                  <span className="text-accent">$</span> whoami{"\n"}
-                  {SITE.nickname} · pwn learner
-                </pre>
-              </div>
-              <span className="mt-8 inline-flex items-center gap-2 text-sm font-medium text-fg">
-                Vào thế giới Security
-                <ArrowRight
-                  size={16}
-                  weight="bold"
-                  className="transition-transform duration-300 group-hover:translate-x-1"
-                />
-              </span>
-            </SpotlightCard>
-          </Reveal>
-
-          <Reveal delay={120} className="md:col-span-5">
-            <SpotlightCard
-              href="/channel"
-              className="flex h-full min-h-[280px] flex-col justify-between rounded-2xl p-6 sm:p-8"
-            >
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="glass flex h-11 w-11 items-center justify-center rounded-xl text-accent">
-                    <YoutubeLogo size={24} weight="duotone" />
-                  </span>
-                  <code className="font-mono text-xs text-muted">
-                    {SITE.youtube.handle}
-                  </code>
-                </div>
-                <h2 className="mt-6 font-display text-3xl font-semibold tracking-tight">
-                  Học căng chơi giỏi
-                </h2>
-                <p className="mt-3 max-w-[42ch] leading-relaxed text-muted">
-                  Kênh học tập của mình — lịch stream, video và mọi nền tảng
-                  social trong một trang.
-                </p>
-                <p className="mt-6 font-mono text-xs text-muted">
-                  YouTube · TikTok · Facebook
-                </p>
-              </div>
-              <span className="mt-8 inline-flex items-center gap-2 text-sm font-medium text-fg">
-                Ghé kênh học tập
-                <ArrowRight
-                  size={16}
-                  weight="bold"
-                  className="transition-transform duration-300 group-hover:translate-x-1"
-                />
-              </span>
-            </SpotlightCard>
-          </Reveal>
-        </div>
-
-        <Reveal delay={200}>
-          <p className="mt-10 flex items-center justify-center gap-2 text-center text-sm text-muted">
-            <GithubLogo size={16} weight="duotone" />
-            <a
-              href={SITE.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline decoration-line underline-offset-4 transition-colors hover:text-fg"
-            >
-              github.com/{SITE.nickname}
-            </a>
+    <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-8 sm:pb-24">
+      <section className="home-hero" aria-labelledby="intro-title">
+        <figure className="portrait-print">
+          <Image src={avatar} alt={`Chân dung ${SITE.displayName}`} preload placeholder="blur"
+            sizes="(min-width: 900px) 336px, (min-width: 768px) 35vw, 44vw"
+            className="aspect-square h-auto w-full rounded-[inherit] object-cover" />
+          <figcaption className="mt-3 flex items-center justify-between gap-2 px-1 font-mono text-xs">
+            @{SITE.nickname}
+            <svg width="54" height="15" viewBox="0 0 54 15" aria-hidden className="text-accent">
+              <path d="M0 8h12l3-5 4 9 4-11 4 13 4-9 3 3h20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+            </svg>
+          </figcaption>
+        </figure>
+        <div className="min-w-0">
+          <p className="flex items-center gap-3 font-mono text-xs font-medium uppercase tracking-[.16em] text-accent">
+            <span aria-hidden className="h-px w-8 bg-current" />Xin chào, mình là
           </p>
-        </Reveal>
+          <h1 id="intro-title" className="my-4 font-display text-[clamp(3rem,16vw,5.5rem)] font-semibold leading-[1.08] tracking-[-.065em] md:text-[clamp(4.5rem,9vw,7.25rem)]">
+            {SITE.displayName}<span aria-hidden className="text-accent">.</span>
+          </h1>
+          <p className="max-w-[45ch] text-base leading-relaxed text-muted sm:text-lg">
+            Mình học An toàn thông tin và thích giải các bài Pwn. Mình cũng livestream để học cùng mọi người.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm font-semibold">
+            <Link href="/security#archive" className="press inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-5 text-accent-contrast transition-colors hover:bg-fg hover:text-bg">
+              Kho ghi chép <ArrowRight size={17} weight="bold" aria-hidden />
+            </Link>
+            <Link href="/channel#lich-stream" className="inline-flex min-h-12 items-center gap-2 hover:text-accent">
+              <Broadcast size={20} weight="duotone" className="text-accent" aria-hidden /> Lịch stream
+            </Link>
+          </div>
+        </div>
       </section>
+      <section aria-label="Khám phá" className="grid gap-5 md:grid-cols-2">
+        {routes.map(({ href, Icon, title, detail, mark }) => (
+          <SpotlightCard key={href} href={href} className="route-tile block rounded-[1.5rem] p-6 sm:p-8">
+            <div className="flex items-center gap-3 text-accent">
+              <Icon size={28} weight="duotone" aria-hidden />
+              <span className="font-mono text-xs">{mark}</span>
+              <ArrowRight size={21} aria-hidden className="ml-auto -rotate-45 transition-transform group-hover:rotate-0 motion-reduce:transition-none" />
+            </div>
+            <h2 className="mt-6 text-balance font-display text-[clamp(1.5rem,3vw,2rem)] font-semibold leading-tight tracking-tight">{title}</h2>
+            <p className="mt-2 max-w-[40ch] text-sm leading-relaxed text-muted sm:text-base">{detail}</p>
+          </SpotlightCard>
+        ))}
+      </section>
+      <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
+        <Link href="/blog" className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-card-strong px-4 text-sm font-semibold hover:text-accent"><BookOpenText size={18} aria-hidden /> Đọc blog <ArrowRight size={15} aria-hidden /></Link>
+        <button type="button" data-dog-trigger className="press inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line bg-card-strong px-4 font-mono text-xs font-medium text-muted transition-colors hover:text-accent">
+          <Image src="/dachshund.svg" alt="" width={29} height={20} unoptimized /> Gọi chó lạp xưởng :3
+        </button>
+      </div>
     </div>
   );
 }

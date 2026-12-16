@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { SkyBackground } from "@/components/SkyBackground";
+import { DachshundEffects } from "@/components/DachshundEffects";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { SITE } from "@/lib/config";
@@ -54,8 +55,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#edf3fa" },
-    { media: "(prefers-color-scheme: dark)", color: "#11141f" },
+    { media: "(prefers-color-scheme: light)", color: "#f8f7f1" },
+    { media: "(prefers-color-scheme: dark)", color: "#10151d" },
   ],
 };
 
@@ -70,6 +71,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${spaceGrotesk.variable} ${beVietnam.variable} ${jetbrains.variable} h-full antialiased`}
     >
       <head>
+        <link rel="preload" href="/dachshund.svg" as="image" />
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
       <body className="flex min-h-dvh min-w-0 flex-col font-sans">
@@ -80,6 +82,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Tới nội dung chính
         </a>
         <SkyBackground />
+        <DachshundEffects />
         <Nav />
         <main id="noi-dung" className="min-w-0 flex-1">
           {children}

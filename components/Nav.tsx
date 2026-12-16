@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { List, X } from "@phosphor-icons/react/dist/ssr";
 import { SITE } from "@/lib/config";
@@ -9,18 +10,46 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 const LINKS = [
   { href: "/", label: "Trang chủ" },
   { href: "/security", label: "Security" },
+  { href: "/blog", label: "Blog" },
   { href: "/channel", label: "Kênh học tập" },
 ];
 
 export function Nav() {
   const pathname = usePathname();
+  const menu = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const el = menu.current;
+    if (!el) return;
+    const close = () => { el.open = false; };
+    const outside = (event: Event) => {
+      if (el.open && event.target instanceof Node && !el.contains(event.target)) close();
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && el.open) {
+        close();
+        el.querySelector("summary")?.focus();
+      }
+    };
+    const wide = window.matchMedia("(min-width: 40rem)");
+    close();
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", escape);
+    wide.addEventListener("change", close);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", escape);
+      wide.removeEventListener("change", close);
+    };
+  }, [pathname]);
 
   function linkIsActive(href: string) {
-    return href === "/" ? pathname === "/" : pathname.startsWith(href);
+    return href === "/" ? pathname === "/" : (pathname === href || pathname.startsWith(href + "/"));
   }
 
   return (
-    <header className="relative isolate sticky top-0 z-40 border-b border-line bg-nav backdrop-blur-md">
+    <header className="isolate sticky top-0 z-40 border-b border-line bg-nav backdrop-blur-md">
       <nav
         aria-label="Điều hướng chính"
         className="mx-auto flex min-h-16 max-w-6xl items-center justify-between px-4 py-3 sm:h-16 sm:px-8 sm:py-0"
@@ -52,9 +81,8 @@ export function Nav() {
             })}
           </div>
           <ThemeToggle />
-          <details className="mobile-menu relative shrink-0 sm:hidden">
+          <details ref={menu} className="mobile-menu relative shrink-0 sm:hidden">
             <summary
-              aria-label="Mở menu"
               aria-controls="mobile-navigation"
               className="touch-target press glass flex min-h-11 list-none items-center gap-2 rounded-full px-3.5 text-xs font-semibold text-muted hover:text-fg"
             >
@@ -78,6 +106,7 @@ export function Nav() {
                       key={link.href}
                       href={link.href}
                       aria-current={active ? "page" : undefined}
+                      onClick={() => { if (menu.current) menu.current.open = false; }}
                       className={`touch-target rounded-xl px-3 py-2.5 text-sm transition-colors ${
                         active
                           ? "bg-accent-soft font-medium text-fg"

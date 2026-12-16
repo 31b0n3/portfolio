@@ -1,20 +1,28 @@
 const OWNER = "31b0n3";
 const REPOSITORY = "write-up";
 const BRANCH = "main";
+const REFRESH_SECONDS = 300;
+const RAW_HOST = "https://raw.githubusercontent.com";
 
 interface TreeNode {
   path: string;
   type: string;
+  size?: number;
 }
 
 interface TreeResponse {
   tree?: TreeNode[];
+  truncated?: boolean;
 }
 
 export interface WriteupEntry {
   title: string;
   path: string;
+  readmePath?: string;
   href: string;
+  githubHref?: string;
+  file?: string;
+  size?: number;
 }
 
 export interface WriteupCollection {
@@ -48,6 +56,19 @@ function githubPath(path: string) {
   return path.split("/").map(encodeURIComponent).join("/");
 }
 
+function readmeHref(path: string) {
+  return "/security/writeup/" + path.split("/").map(encodeURIComponent).join("/");
+}
+
+export const archiveFallback: WriteupCollection[] = COLLECTION_ORDER.map((item) => ({
+  id: item,
+  path: item,
+  title: COLLECTION_TITLES[item],
+  href: 'https://github.com/' + OWNER + '/' + REPOSITORY + '/tree/' + BRANCH + '/' + githubPath(item),
+  total: 0,
+  entries: [],
+}));
+
 function collectionPath(path: string) {
   const parts = path.split("/");
   if (parts[0] !== "PWNTrain") return null;
@@ -59,13 +80,18 @@ function collectionPath(path: string) {
   return null;
 }
 
-function makeEntry(path: string, prefix: string): WriteupEntry {
+function makeEntry(path: string, prefix: string, size?: number): WriteupEntry {
   const directory = path.split("/").slice(0, -1).join("/");
   const relative = directory.slice(prefix.length + 1) || directory;
+  const githubHref = `https://github.com/${OWNER}/${REPOSITORY}/tree/${BRANCH}/${githubPath(directory)}`;
   return {
     title: relative.replaceAll("_", " "),
     path: directory,
-    href: `https://github.com/${OWNER}/${REPOSITORY}/tree/${BRANCH}/${githubPath(directory)}`,
+    readmePath: path,
+    file: path.split('/').pop(),
+    size,
+    href: readmeHref(path),
+    githubHref,
   };
 }
 
@@ -79,13 +105,15 @@ export async function getWriteupCollections(): Promise<WriteupCollection[] | nul
           "User-Agent": "31b0n3-portfolio",
           "X-GitHub-Api-Version": "2022-11-28",
         },
-        next: { revalidate: 1800 },
+        next: { revalidate: REFRESH_SECONDS },
+        signal: AbortSignal.timeout(6000),
       }
     );
     if (!response.ok) return null;
 
     const data = (await response.json()) as TreeResponse;
-    const readmes = (data.tree ?? []).filter(
+    if (data.truncated || !Array.isArray(data.tree)) return null;
+    const readmes = data.tree.filter(
       (node) =>
         node.type === "blob" &&
         /^PWNTrain\/.+\/readme\.md$/i.test(node.path)
@@ -96,7 +124,7 @@ export async function getWriteupCollections(): Promise<WriteupCollection[] | nul
       const prefix = collectionPath(readme.path);
       if (!prefix) continue;
       const entries = grouped.get(prefix) ?? [];
-      entries.push(makeEntry(readme.path, prefix));
+      entries.push(makeEntry(readme.path, prefix, readme.size));
       grouped.set(prefix, entries);
     }
 
@@ -118,6 +146,95 @@ export async function getWriteupCollections(): Promise<WriteupCollection[] | nul
             ? Number.MAX_SAFE_INTEGER
             : COLLECTION_ORDER.indexOf(b.id))
       );
+  } catch {
+    return null;
+  }
+}
+
+async function limitedText(response: Response, maxBytes: number) {
+  if (!response.body || Number(response.headers.get("content-length") ?? 0) > maxBytes) {
+    throw new Error("Invalid GitHub README response");
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let length = 0;
+  let result = "";
+  try {
+    while (true) {
+      const chunk = await reader.read();
+      if (chunk.done) return result + decoder.decode();
+      length += chunk.value.length;
+      if (length > maxBytes) throw new Error("GitHub README is too large");
+      result += decoder.decode(chunk.value, { stream: true });
+    }
+  } catch (error) {
+    await reader.cancel().catch(() => {});
+    throw error;
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+export async function getWriteupMarkdown(readmePath: string) {
+  try {
+    const parts = readmePath.split("/");
+    if (parts.length < 3 || parts.length > 12 || parts[0] !== "PWNTrain" ||
+        !/^readme\.md$/i.test(parts.at(-1) ?? "") ||
+        parts.some((part) => !part || part === "." || part === ".." || part.includes("\\") || part.length > 180)) {
+      return { status: "missing" } as const;
+    }
+
+    const path = githubPath(readmePath);
+    const response = await fetch(`${RAW_HOST}/${OWNER}/${REPOSITORY}/${BRANCH}/${path}`, {
+      headers: { Accept: "text/plain" },
+      redirect: "error",
+      next: { revalidate: REFRESH_SECONDS },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (response.status === 404) return { status: "missing" } as const;
+    if (!response.ok) return { status: "unavailable" } as const;
+    const markdown = await limitedText(response, 512_000);
+    const title = parts.at(-2)!.replaceAll("_", " ");
+    return markdown.trim()
+      ? { status: "ready", markdown, title, path: parts.slice(0, -1).join("/") }
+      : { status: "missing" } as const;
+  } catch {
+    return { status: "unavailable" } as const;
+  }
+}
+
+export function writeupImageUrl(readmePath: string, relative: string): string | null {
+  if (relative.length > 500 || !/^PWNTrain\/(?:[^/]+\/)*readme\.md$/i.test(readmePath)) return null;
+  const clean = relative.trim().replace(/^<(.*)>$/, "$1");
+  if (/^https:\/\//i.test(clean)) {
+    try {
+      const url = new URL(clean);
+      if (url.hostname === "raw.githubusercontent.com") return url.href;
+      const blob = url.pathname.match(/^\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+)$/);
+      if (url.hostname === "github.com" && blob && blob[1] === OWNER && blob[2] === REPOSITORY) {
+        return `${RAW_HOST}/${OWNER}/${REPOSITORY}/${blob[3]}/${blob[4]}`;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+  if (/^(?:\/\/|[a-z][a-z\d+.-]*:)/i.test(clean) || clean.startsWith("/")) return null;
+  const base = readmePath.split("/").slice(0, -1);
+  try {
+    for (const rawSegment of clean.split(/[?#]/, 1)[0].split("/")) {
+      const segment = decodeURIComponent(rawSegment);
+      if (!segment || segment === ".") continue;
+      if (segment === "..") {
+        if (base.length <= 1) return null;
+        base.pop();
+        continue;
+      }
+      if (segment.startsWith(".")) return null;
+      base.push(segment);
+    }
+    if (!base[0] || base[0] !== "PWNTrain" || !/\.(png|jpe?g|gif|webp|avif|svg)$/i.test(base.at(-1) ?? "")) return null;
+    return `${RAW_HOST}/${OWNER}/${REPOSITORY}/${BRANCH}/${githubPath(base.join("/"))}`;
   } catch {
     return null;
   }

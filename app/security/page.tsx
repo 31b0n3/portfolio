@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import {
   ArrowUpRight,
-  FolderOpen,
   GithubLogo,
   TerminalWindow,
 } from "@phosphor-icons/react/dist/ssr";
 import { Reveal } from "@/components/Reveal";
 import { SpotlightCard } from "@/components/SpotlightCard";
 import { SECURITY, SITE } from "@/lib/config";
-import { getWriteupCollections } from "@/lib/github";
+import { archiveFallback, getWriteupCollections } from "@/lib/github";
+import { ArchiveExplorer } from "@/components/ArchiveExplorer";
 
 export const metadata: Metadata = {
   title: "Security",
@@ -34,10 +35,14 @@ export default async function SecurityPage() {
             exploitation. Đây là nơi các ghi chép và write-up mình viết
             trong quá trình luyện PWN.
           </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href="/blog" className="press inline-flex min-h-11 items-center rounded-full bg-accent px-4 text-sm font-semibold text-accent-contrast">Đọc bài trên blog</Link>
+            <a href="#archive" className="press inline-flex min-h-11 items-center rounded-full border border-line bg-card-strong px-4 text-sm font-semibold">Tra mục lục GitHub</a>
+          </div>
         </Reveal>
       </section>
 
-      <section aria-labelledby="writeups-title" className="mt-2">
+      <section id="archive" aria-labelledby="writeups-title" className="mt-2 scroll-mt-24">
         <Reveal>
           <div className="flex items-start gap-4">
             <span className="glass flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-accent">
@@ -51,119 +56,17 @@ export default async function SecurityPage() {
                 Write-ups trên GitHub
               </h2>
               <p className="mt-2 max-w-[58ch] text-sm leading-relaxed text-muted">
-                Các ghi chép được lấy trực tiếp từ những thư mục có README trong
-                repo của mình. Khi thêm bài mới trên GitHub, danh sách sẽ tự cập
-                nhật.
+                Tìm theo tên bài hoặc bộ sưu tập. Mở từng mục để đọc README trực tiếp tại đây; bài mới trên GitHub sẽ tự đồng bộ sau vài phút.
               </p>
             </div>
           </div>
         </Reveal>
 
-        {collections && collections.length > 0 ? (
-          <Reveal delay={100} className="mt-8">
-            <ul className="divide-y divide-line border-y border-line">
-              {collections.map((collection, index) => {
-                const visibleEntries = collection.entries.slice(0, 4);
-                const remaining = collection.total - visibleEntries.length;
-                return (
-                  <li key={collection.id} className="py-6 sm:py-7">
-                    <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
-                      <div className="flex gap-4">
-                        <span className="pt-1 font-mono text-xs text-accent">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                        <div className="min-w-0">
-                          <a
-                            href={collection.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="group inline-flex items-center gap-2 font-display text-xl font-semibold tracking-tight transition-colors hover:text-accent"
-                          >
-                            {collection.title}
-                            <ArrowUpRight
-                              size={17}
-                              className="text-muted transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                            />
-                            </a>
-                            <p className="mt-1 break-all font-mono text-[11px] text-muted">
-                            {collection.path}
-                          </p>
-                          <ul className="mt-4 flex flex-wrap gap-2">
-                            {visibleEntries.map((entry) => (
-                              <li key={entry.path}>
-                                <a
-                                  href={entry.href}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-line bg-card-strong px-3 py-1.5 font-mono text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-fg"
-                                >
-                                  <FolderOpen size={12} weight="duotone" />
-                                  <span className="min-w-0 break-words">
-                                    {entry.title}
-                                  </span>
-                                </a>
-                              </li>
-                            ))}
-                            {remaining > 0 && (
-                              <li>
-                                <a
-                                  href={collection.href}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex rounded-full border border-dashed border-line px-3 py-1.5 font-mono text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-fg"
-                                >
-                                  +{remaining} bài khác
-                                </a>
-                              </li>
-                            )}
-                          </ul>
-                        </div>
-                      </div>
-                      <span className="pl-8 font-mono text-xs text-muted sm:pt-1 sm:pl-0">
-                        {collection.total} {collection.total === 1 ? "write-up" : "write-ups"}
-                      </span>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </Reveal>
+        {collections?.length === 0 ? (
+          <p className="glass mt-8 rounded-3xl p-6 text-sm text-muted">Kho chưa có bài viết nào.</p>
         ) : (
-          <Reveal delay={100} className="mt-8">
-            <div className="rounded-2xl border border-dashed border-line px-8 py-12 text-center">
-              <p className="font-display text-lg font-semibold tracking-tight">
-                Mở repository để xem write-up
-              </p>
-              <p className="mt-2 text-sm text-muted">
-                GitHub đang tạm thời không trả về cấu trúc thư mục.
-              </p>
-              <a
-                href={SITE.writeup}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="press mt-5 inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-accent-contrast"
-              >
-                Mở write-up repo
-                <ArrowUpRight size={14} weight="bold" />
-              </a>
-            </div>
-          </Reveal>
+          <ArchiveExplorer collections={collections ?? archiveFallback} />
         )}
-
-        <Reveal delay={140}>
-          <a
-            href={SITE.writeup}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group mt-5 inline-flex items-center gap-2 font-mono text-xs text-muted underline decoration-line underline-offset-4 transition-colors hover:text-fg"
-          >
-            Xem toàn bộ repository trên GitHub
-            <ArrowUpRight
-              size={14}
-              className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-            />
-          </a>
-        </Reveal>
       </section>
 
       <section aria-label="Liên kết hồ sơ" className="mt-16 grid gap-6 md:grid-cols-12">

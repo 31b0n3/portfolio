@@ -10,7 +10,7 @@ export async function GET() {
   try {
     const res = await fetch(
       `https://calendar.google.com/calendar/ical/${encodeURIComponent(id)}/public/basic.ics`,
-      { next: { revalidate: 300 }, redirect: "follow" }
+      { next: { revalidate: 300 }, redirect: "follow", signal: AbortSignal.timeout(6000) }
     );
     if (!res.ok) {
       return Response.json({ error: `upstream_${res.status}` }, { status: 502 });

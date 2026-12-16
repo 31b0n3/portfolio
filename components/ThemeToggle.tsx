@@ -5,6 +5,7 @@ export function ThemeToggle() {
     <button
       type="button"
       data-theme-toggle
+      suppressHydrationWarning
       aria-label="Đổi chế độ sáng tối"
       className="touch-target press glass relative z-10 flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted hover:text-fg"
     >
