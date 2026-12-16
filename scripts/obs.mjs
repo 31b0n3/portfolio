@@ -14,11 +14,13 @@ const dataFile = join(dir, "state.json");
 
 const assets = new Map([
   ["/", ["index.html", "text/html"]],
-  ["/obs/index.html", ["index.html", "text/html"]],
+  ["/tdl", ["index.html", "text/html"]],
+  ["/tdl/index.html", ["index.html", "text/html"]],
   ["/overlay", ["overlay.html", "text/html"]],
-  ["/obs/overlay.html", ["overlay.html", "text/html"]],
-  ["/obs/style.css", ["style.css", "text/css"]],
-  ["/obs/app.js", ["app.js", "text/javascript"]],
+  ["/tdl/overlay", ["overlay.html", "text/html"]],
+  ["/tdl/overlay.html", ["overlay.html", "text/html"]],
+  ["/tdl/style.css", ["style.css", "text/css"]],
+  ["/tdl/app.js", ["app.js", "text/javascript"]],
 ]);
 
 const defaults = { revision: 0, title: "Buổi học hôm nay", theme: "peach", hideDone: false, tasks: [] };
@@ -115,7 +117,7 @@ const server = createServer({ requestTimeout: 10000, headersTimeout: 6000 }, asy
   if (!asset || req.method !== "GET") return error(res, 404, "not_found");
   try {
     const [file, mime] = asset;
-    send(res, 200, await readFile(join(root, "public", "obs", file)), mime);
+    send(res, 200, await readFile(join(root, "public", "tdl", file)), mime);
   } catch { error(res, 500, "asset"); }
 });
 

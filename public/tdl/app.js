@@ -1,24 +1,17 @@
 "use strict";
 const el = (id) => document.getElementById(id);
-const local = location.hostname === "127.0.0.1" && location.protocol === "http:" && ["/", "/overlay"].includes(location.pathname);
+const local = location.hostname === "127.0.0.1" && location.protocol === "http:" && ["/", "/overlay"].includes(location.pathname) || (location.hostname === "127.0.0.1" && location.protocol === "http:" && location.port === "3211");
 const api = local ? "/api/todo" : "/api/obs/todo";
-const keyName = "obs-editor-key";
 const overlay = Boolean(el("overlay-card"));
-const validOverlayKey = (key) => /^[a-f0-9]{64}$/.test(key || "");
-const validEditorKey = (key) => key.length >= 3 && key.length <= 128 && key === key.trim() && !/[\p{C}\u2028\u2029]/u.test(key);
-const encodeEditorKey = (key) => btoa(String.fromCharCode(...new TextEncoder().encode(key)))
-  .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-let accessKey = local ? "" : overlay ? location.hash.slice(1) : sessionStorage.getItem(keyName) || "";
-const authHeaders = () => local ? {} : { Authorization: overlay ? "Bearer " + accessKey : "OBS-Editor " + encodeEditorKey(accessKey) };
 const online = !local;
 const requestTimeout = online ? 6500 : 3500;
 const read = async () => {
-  const response = await fetch(api, { headers: authHeaders(), cache: "no-store", signal: AbortSignal.timeout(requestTimeout) });
+  const response = await fetch(api, { cache: "no-store", signal: AbortSignal.timeout(requestTimeout) });
   if (!response.ok) throw Error(String(response.status));
   return response.json();
 };
 
-if (overlay && (local || validOverlayKey(accessKey))) {
+if (overlay) {
   const card = el("overlay-card"), list = el("overlay-tasks"), summary = el("overlay-summary");
   let state, lastGood = 0, next;
   function render() {
@@ -177,7 +170,7 @@ if (el("studio")) {
     busy = true;
     status.textContent = "Đang lưu…";
     try {
-      const response = await fetch(api, { method:"PUT", headers:{"Content-Type":"application/json", ...authHeaders()}, body:JSON.stringify(draft), signal: AbortSignal.timeout(online ? 7500 : 5000) });
+      const response = await fetch(api, { method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(draft), signal: AbortSignal.timeout(online ? 7500 : 5000) });
       if (response.status === 409) {
         state = await read(); previous = null; editing = null; render();
         status.textContent = "Danh sách vừa thay đổi ở cửa sổ khác. Đã tải bản mới; bạn hãy thử lại.";
@@ -235,28 +228,18 @@ if (el("studio")) {
       el("copy-status").textContent = "Nhấn Ctrl+C để sao chép URL đang chọn.";
     }
   };
-  const login = el("online-login"), loginStatus = el("login-status"), loginInput = el("editor-key");
-  offline.hidden = online;
-  login.hidden = !online;
+  const connectionStatus = el("connection-status");
   document.querySelectorAll("[data-online]").forEach((node) => { node.hidden = !online; });
   document.querySelectorAll("[data-local]").forEach((node) => { node.hidden = online; });
   let initializing = false;
   async function init() {
-    if (initializing || (online && !validEditorKey(accessKey))) return;
+    if (initializing) return;
     initializing = true;
-    if (online) loginStatus.textContent = "Đang kết nối…";
+    connectionStatus.textContent = "Đang tải checklist…";
+    el("retry").hidden = true;
     try {
-      const { overlayKey, ...saved } = await read();
-      if (online && !validOverlayKey(overlayKey)) throw Error("401");
-      state = saved;
-      const link = new URL(local ? "/overlay" : "/obs/overlay.html", location.origin);
-      if (online) {
-        sessionStorage.setItem(keyName, accessKey);
-        link.hash = overlayKey;
-        loginInput.value = "";
-        login.hidden = true;
-      }
-      const url = link.href;
+      state = await read();
+      const url = new URL(local ? "/overlay" : "/tdl/overlay", location.origin).href;
       el("source-url").value = url;
       el("preview").src = url;
       render();
@@ -264,20 +247,11 @@ if (el("studio")) {
       studio.hidden = false;
       status.textContent = "Sẵn sàng";
     } catch (error) {
-      if (online) {
-        if (error.message === "401") sessionStorage.removeItem(keyName);
-        loginStatus.textContent = error.message === "401" ? "Khóa chỉnh sửa không đúng." :
-          error.message === "503" ? "OBS online chưa được cấu hình hoặc kho lưu trữ đang gián đoạn." : "Không kết nối được. Thử lại nhé.";
-      } else el("retry").hidden = false;
+      connectionStatus.textContent = online && error.message === "503" ?
+        "Không tải được checklist. Kiểm tra kết nối Redis trên Vercel rồi thử lại." : "Không kết nối được. Thử lại nhé.";
+      el("retry").hidden = false;
     } finally { initializing = false; }
   }
-  el("login-form").onsubmit = (event) => {
-    event.preventDefault();
-    accessKey = loginInput.value.trim();
-    if (!validEditorKey(accessKey)) { loginStatus.textContent = "Nhập khóa chỉnh sửa từ 3 đến 128 ký tự."; return; }
-    void init();
-  };
-  el("sign-out").onclick = () => { sessionStorage.removeItem(keyName); location.reload(); };
   el("retry").onclick = init;
   void init();
 }

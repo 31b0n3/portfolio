@@ -60,7 +60,7 @@ export default async function ChannelPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-28 sm:px-8">
-      <section className="grid items-center gap-8 py-12 sm:py-16 lg:grid-cols-[1fr_minmax(260px,360px)] lg:gap-16">
+      <section className="py-12 sm:py-16">
         <Reveal>
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted">{SITE.youtube.handle}</p>
           <h1 className="mt-4 font-display text-[clamp(2.5rem,10vw,4.75rem)] font-semibold leading-[1.08] tracking-tighter">Học căng<br />chơi <span className="text-accent">giỏi</span></h1>
@@ -70,12 +70,6 @@ export default async function ChannelPage() {
             <a href={SITE.youtube.url} target="_blank" rel="noopener noreferrer" className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-card-strong px-5 text-sm font-semibold"><YoutubeLogo size={18} weight="fill" aria-hidden />YouTube<ArrowUpRight size={14} aria-hidden /></a>
           </div>
         </Reveal>
-        <aside className="glass rounded-3xl p-6 sm:p-7">
-          <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent">Studio · OBS</p>
-          <h2 className="mt-3 font-display text-2xl font-semibold tracking-tight">Bàn học lên sóng</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted">To-do list hiện trên stream, tách riêng phần chỉnh sửa và phần người xem nhìn thấy.</p>
-          <a href="/obs/index.html" className="press mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-card-strong px-4 text-sm font-semibold">Mở to-do cho OBS<ArrowUpRight size={16} aria-hidden /></a>
-        </aside>
       </section>
 
       <section id="lich-stream" aria-label="Lịch stream" className="scroll-mt-24">

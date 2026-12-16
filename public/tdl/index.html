@@ -6,8 +6,8 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bàn học lên sóng · 31b0n3</title>
-  <link rel="stylesheet" href="/obs/style.css">
-  <script src="/obs/app.js" defer></script>
+  <link rel="stylesheet" href="/tdl/style.css">
+  <script src="/tdl/app.js" defer></script>
 </head>
 <body class="editor">
   <main class="desk">
@@ -17,20 +17,9 @@
       <p>Viết kế hoạch cho buổi học, tick từng việc và để người xem theo dõi tiến độ trên stream.</p>
     </header>
     <noscript><p class="panel">Bật JavaScript để chỉnh to-do list và cập nhật overlay.</p></noscript>
-    <section id="offline" class="panel" hidden>
-      <h2>Mở bảng điều khiển trên máy chạy OBS</h2>
-      <p>Trong thư mục portfolio, chạy <code>npm run obs</code>. Sau đó mở bảng điều khiển cục bộ.</p>
-      <a class="button primary" href="http://127.0.0.1:3211/">Mở bảng điều khiển</a>
+    <section id="offline" class="panel">
+      <p id="connection-status" role="status">Đang tải checklist…</p>
       <button type="button" id="retry" hidden>Thử lại kết nối</button>
-    </section>
-    <section id="online-login" class="panel" hidden>
-      <h2>Mở bảng điều khiển</h2>
-      <p>Chỉ chủ kênh có khóa chỉnh sửa. Link đưa vào OBS chỉ có quyền đọc.</p>
-      <form id="login-form">
-        <label for="editor-key">Khóa chỉnh sửa</label>
-        <div class="line"><input id="editor-key" type="password" minlength="3" maxlength="128" autocomplete="current-password" required><button class="primary" type="submit">Mở</button></div>
-      </form>
-      <p id="login-status" role="status"></p>
     </section>
     <div id="studio" class="studio" hidden>
       <section class="panel controls" aria-label="Điều khiển to-do list">
@@ -50,7 +39,7 @@
         <p id="save-status" role="status" aria-live="polite"></p>
         <ol id="editor-tasks" class="editor-tasks" aria-label="Danh sách việc cần làm"></ol>
         <p id="editor-empty">Chưa có việc nào. Thêm việc đầu tiên để xem overlay.</p>
-        <div class="actions"><button id="clear-done" type="button">Dọn việc đã xong</button><button id="undo" type="button" disabled>Hoàn tác</button><button id="sign-out" type="button" data-online hidden>Khóa bảng điều khiển</button></div>
+        <div class="actions"><button id="clear-done" type="button">Dọn việc đã xong</button><button id="undo" type="button" disabled>Hoàn tác</button></div>
       </section>
       <section class="panel preview">
         <p class="eyebrow">XEM TRƯỚC</p>
@@ -61,7 +50,7 @@
         <p id="copy-status" role="status"></p>
         <p class="hint">Trong OBS: <strong>Sources → + → Browser</strong>. Dán URL, để <strong>Local file</strong> tắt và đặt <strong>480 × 600</strong>. Kéo overlay vào góc bạn muốn.</p>
         <p class="hint" data-local hidden>Danh sách chỉ lưu trên máy này. Giữ máy chủ cục bộ chạy khi stream.</p>
-        <p class="hint" data-online hidden>Có thể chỉnh từ điện thoại; OBS tự cập nhật sau vài giây. Không đưa khóa chỉnh sửa vào OBS.</p>
+        <p class="hint" data-online hidden>Có thể chỉnh từ điện thoại; OBS tự cập nhật sau vài giây.</p>
       </section>
     </div>
   </main>

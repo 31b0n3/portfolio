@@ -37,15 +37,13 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## To-do overlay cho OBS
 
-### Chạy online trên Vercel (không cần localhost)
+### Chạy online trên Vercel
 
-1. Trong Vercel Marketplace, cài **Upstash Redis** và kết nối với project portfolio. Chọn môi trường Production. Ứng dụng đọc cặp KV_REST_API_URL / KV_REST_API_TOKEN (hoặc UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN).
-2. Trong **Settings → Environment Variables**, đặt `OBS_EDITOR_KEY` là khóa tự chọn từ 3 đến 128 ký tự, không cần hex. Đặt `OBS_OVERLAY_KEY` là khóa ngẫu nhiên riêng, tạo bằng `node -p "require('node:crypto').randomBytes(32).toString('hex')"`. Chọn Production. Khóa 3 ký tự dễ đoán; không dùng lại mật khẩu tài khoản và không đưa khóa lên GitHub, chat hay biến NEXT_PUBLIC_.
-3. Deploy phiên bản này sau khi đã thêm biến. Mở /obs/index.html trên tên miền, nhập khóa chỉnh sửa, rồi sao chép URL Browser Source vào OBS (480 × 600, Local file tắt). Khi đổi khóa overlay, phải sao chép URL mới vào OBS.
+Kết nối Upstash Redis với project portfolio trên Vercel ở môi trường Production. Ứng dụng nhận cặp KV_REST_API_URL / KV_REST_API_TOKEN hoặc UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN. Không cần thiết lập khóa cho trình chỉnh sửa hoặc overlay.
 
-Bảng chỉnh sửa có thể dùng từ điện thoại. OBS cập nhật khoảng 5 giây/lần khi Browser Source hoạt động. Người có URL overlay có quyền đọc danh sách, không thể sửa. Tránh thêm thông tin riêng tư vào checklist; hãy tắt Browser Source khi không stream để tránh gửi yêu cầu không cần thiết.
+Mở bảng điều khiển bằng đường dẫn trực tiếp rồi sao chép URL vào OBS Browser Source (480 × 600, Local file tắt). Bảng điều khiển không xuất hiện trong điều hướng portfolio. Ai biết đường dẫn đều có thể sửa danh sách; không nhập thông tin riêng tư. Tắt Browser Source khi không stream để tránh yêu cầu lưu trữ không cần thiết.
 
-Checklist online tách riêng khỏi dữ liệu .obs-todo/state.json trên Windows; không tự đưa danh sách cục bộ lên mạng.
+Checklist online tách riêng khỏi dữ liệu cục bộ trong Windows.
 
 ### Chạy cục bộ trên Windows
 
