@@ -1,14 +1,21 @@
 "use strict";
 const el = (id) => document.getElementById(id);
-const api = "/api/todo";
-const local = location.hostname === "127.0.0.1" && location.protocol === "http:";
+const local = location.hostname === "127.0.0.1" && location.protocol === "http:" && ["/", "/overlay"].includes(location.pathname);
+const api = local ? "/api/todo" : "/api/obs/todo";
+const keyName = "obs-editor-key";
+const overlay = Boolean(el("overlay-card"));
+const validKey = (token) => /^[a-f0-9]{64}$/.test(token || "");
+let accessKey = local ? "" : overlay ? location.hash.slice(1) : sessionStorage.getItem(keyName) || "";
+const authHeaders = () => local ? {} : { Authorization: "Bearer " + accessKey };
+const online = !local;
+const requestTimeout = online ? 6500 : 3500;
 const read = async () => {
-  const response = await fetch(api, { cache: "no-store", signal: AbortSignal.timeout(3500) });
-  if (!response.ok) throw Error("connection");
+  const response = await fetch(api, { headers: authHeaders(), cache: "no-store", signal: AbortSignal.timeout(requestTimeout) });
+  if (!response.ok) throw Error(String(response.status));
   return response.json();
 };
 
-if (el("overlay-card") && local) {
+if (overlay && (local || validKey(accessKey))) {
   const card = el("overlay-card"), list = el("overlay-tasks"), summary = el("overlay-summary");
   let state, lastGood = 0, next;
   function render() {
@@ -61,18 +68,18 @@ if (el("overlay-card") && local) {
         render();
       }
     } catch {
-      if (Date.now() - lastGood > 10000) card.hidden = true;
+      if (Date.now() - lastGood > (online ? 30000 : 10000)) card.hidden = true;
     } finally {
       polling = false;
-      next = setTimeout(poll, 900);
+      next = setTimeout(poll, online ? 5000 : 900);
     }
   }
-  addEventListener("resize", () => { if (Date.now() - lastGood < 10000) render(); });
+  addEventListener("resize", () => { if (Date.now() - lastGood < (online ? 30000 : 10000)) render(); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) void poll(); });
   void poll();
 }
 
-if (el("studio") && local) {
+if (el("studio")) {
   const studio = el("studio"), offline = el("offline"), input = el("task-text"), list = el("editor-tasks"), status = el("save-status");
   let state, previous = null, busy = false, editing = null;
   const copy = (value) => JSON.parse(JSON.stringify(value));
@@ -167,7 +174,7 @@ if (el("studio") && local) {
     busy = true;
     status.textContent = "Đang lưu…";
     try {
-      const response = await fetch(api, { method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(draft), signal: AbortSignal.timeout(5000) });
+      const response = await fetch(api, { method:"PUT", headers:{"Content-Type":"application/json", ...authHeaders()}, body:JSON.stringify(draft), signal: AbortSignal.timeout(online ? 7500 : 5000) });
       if (response.status === 409) {
         state = await read(); previous = null; editing = null; render();
         status.textContent = "Danh sách vừa thay đổi ở cửa sổ khác. Đã tải bản mới; bạn hãy thử lại.";
@@ -178,10 +185,10 @@ if (el("studio") && local) {
       previous = undo ? null : state;
       state = saved;
       render();
-      status.textContent = "Đã lưu trên máy";
+      status.textContent = online ? "Đã lưu online" : "Đã lưu trên máy";
       return true;
     } catch {
-      status.textContent = "Chưa lưu được. Kiểm tra máy chủ OBS rồi thử lại.";
+      status.textContent = online ? "Chưa lưu được. Tải lại trang rồi thử lại." : "Chưa lưu được. Kiểm tra máy chủ OBS rồi thử lại.";
       return false;
     } finally { busy = false; }
   }
@@ -195,7 +202,7 @@ if (el("studio") && local) {
     }
     if (await change((draft) => { draft.tasks.push({ id: crypto.randomUUID(), text, done: false }); })) {
       if (input.value.trim() === text) input.value = "";
-      input.focus();
+      if (!online || !matchMedia("(pointer: coarse)").matches) input.focus();
     }
   };
   el("settings").onsubmit = (event) => {
@@ -225,18 +232,49 @@ if (el("studio") && local) {
       el("copy-status").textContent = "Nhấn Ctrl+C để sao chép URL đang chọn.";
     }
   };
+  const login = el("online-login"), loginStatus = el("login-status"), loginInput = el("editor-key");
+  offline.hidden = online;
+  login.hidden = !online;
+  document.querySelectorAll("[data-online]").forEach((node) => { node.hidden = !online; });
+  document.querySelectorAll("[data-local]").forEach((node) => { node.hidden = online; });
+  let initializing = false;
   async function init() {
+    if (initializing || (online && !validKey(accessKey))) return;
+    initializing = true;
+    if (online) loginStatus.textContent = "Đang kết nối…";
     try {
-      state = await read();
-      const url = new URL("/overlay", location.origin).href;
+      const { overlayKey, ...saved } = await read();
+      if (online && !validKey(overlayKey)) throw Error("401");
+      state = saved;
+      const link = new URL(local ? "/overlay" : "/obs/overlay.html", location.origin);
+      if (online) {
+        sessionStorage.setItem(keyName, accessKey);
+        link.hash = overlayKey;
+        loginInput.value = "";
+        login.hidden = true;
+      }
+      const url = link.href;
       el("source-url").value = url;
       el("preview").src = url;
       render();
       offline.hidden = true;
       studio.hidden = false;
       status.textContent = "Sẵn sàng";
-    } catch { el("retry").hidden = false; }
+    } catch (error) {
+      if (online) {
+        if (error.message === "401") sessionStorage.removeItem(keyName);
+        loginStatus.textContent = error.message === "401" ? "Khóa chỉnh sửa không đúng." :
+          error.message === "503" ? "OBS online chưa được cấu hình hoặc kho lưu trữ đang gián đoạn." : "Không kết nối được. Thử lại nhé.";
+      } else el("retry").hidden = false;
+    } finally { initializing = false; }
   }
+  el("login-form").onsubmit = (event) => {
+    event.preventDefault();
+    accessKey = loginInput.value.trim();
+    if (!validKey(accessKey)) { loginStatus.textContent = "Nhập khóa chỉnh sửa gồm 64 ký tự hex."; return; }
+    void init();
+  };
+  el("sign-out").onclick = () => { sessionStorage.removeItem(keyName); location.reload(); };
   el("retry").onclick = init;
   void init();
 }

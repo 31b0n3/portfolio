@@ -37,6 +37,18 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## To-do overlay cho OBS
 
+### Chạy online trên Vercel (không cần localhost)
+
+1. Trong Vercel Marketplace, cài **Upstash Redis** và kết nối với project portfolio. Chọn môi trường Production. Ứng dụng đọc cặp KV_REST_API_URL / KV_REST_API_TOKEN (hoặc UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN).
+2. Chạy lệnh sau **hai lần** để tạo hai khóa khác nhau: `node -p "require('node:crypto').randomBytes(32).toString('hex')"`. Trong **Settings → Environment Variables**, đặt chúng lần lượt vào OBS_EDITOR_KEY và OBS_OVERLAY_KEY cho Production. Đừng đưa khóa vào GitHub, chat hay biến NEXT_PUBLIC_.
+3. Deploy phiên bản này sau khi đã thêm biến. Mở /obs/index.html trên tên miền, nhập khóa chỉnh sửa, rồi sao chép URL Browser Source vào OBS (480 × 600, Local file tắt). Khi đổi khóa overlay, phải sao chép URL mới vào OBS.
+
+Bảng chỉnh sửa có thể dùng từ điện thoại. OBS cập nhật khoảng 5 giây/lần khi Browser Source hoạt động. Người có URL overlay có quyền đọc danh sách, không thể sửa. Tránh thêm thông tin riêng tư vào checklist; hãy tắt Browser Source khi không stream để tránh gửi yêu cầu không cần thiết.
+
+Checklist online tách riêng khỏi dữ liệu .obs-todo/state.json trên Windows; không tự đưa danh sách cục bộ lên mạng.
+
+### Chạy cục bộ trên Windows
+
 1. Mở PowerShell trong thư mục portfolio, chạy `npm run obs` (không cần chạy Next.js hay cài thêm thư viện).
 2. Mở bảng điều khiển tại `http://127.0.0.1:3211/`. Thêm, sửa, sắp xếp hoặc tick việc; chọn màu và có thể ẩn việc đã hoàn tất.
 3. Trong OBS chọn **Sources → + → Browser**. Tắt **Local file**, dán `http://127.0.0.1:3211/overlay`, đặt **Width 480**, **Height 600**, rồi kéo đến vị trí mong muốn.
