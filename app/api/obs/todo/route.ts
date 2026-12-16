@@ -1,5 +1,5 @@
 
-import { timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -9,13 +9,28 @@ const headers = { "Cache-Control": "private, no-store", "X-Content-Type-Options"
 const response = (body: unknown, status = 200) => Response.json(body, { status, headers });
 const failure = (status: number, error: string) => response({ error }, status);
 const tokenPattern = /^[a-f0-9]{64}$/;
+const validEditorKey = (key: string) => key.length >= 3 && key.length <= 128 && key === key.trim() && !/[\p{C}\u2028\u2029]/u.test(key);
+const hash = (value: string) => createHash("sha256").update(value, "utf8").digest();
 function auth(request: Request) {
   const edit = process.env.OBS_EDITOR_KEY || "", view = process.env.OBS_OVERLAY_KEY || "";
-  if (!tokenPattern.test(edit) || !tokenPattern.test(view) || edit === view) return null;
-  const match = /^Bearer ([a-f0-9]{64})$/.exec(request.headers.get("authorization") || "");
-  if (!match) return { edit: false, view: false, overlayKey: view };
-  const supplied = Buffer.from(match[1], "ascii");
-  return { edit: timingSafeEqual(supplied, Buffer.from(edit)), view: timingSafeEqual(supplied, Buffer.from(view)), overlayKey: view };
+  if (!validEditorKey(edit) || !tokenPattern.test(view) || edit === view) return null;
+  const authorization = request.headers.get("authorization") || "";
+  const encoded = /^OBS-Editor ([A-Za-z0-9_-]{4,512})$/.exec(authorization);
+  const bearer = /^Bearer ([a-f0-9]{64})$/.exec(authorization);
+  if (encoded) {
+    const bytes = Buffer.from(encoded[1], "base64url");
+    if (bytes.toString("base64url") === encoded[1]) {
+      try {
+        const supplied = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+        if (validEditorKey(supplied)) return { edit: timingSafeEqual(hash(supplied), hash(edit)), view: false, overlayKey: view };
+      } catch { /* Invalid UTF-8 is not a valid password. */ }
+    }
+  }
+  if (bearer) {
+    const supplied = Buffer.from(bearer[1], "ascii");
+    return { edit: tokenPattern.test(edit) && timingSafeEqual(supplied, Buffer.from(edit)), view: timingSafeEqual(supplied, Buffer.from(view)), overlayKey: view };
+  }
+  return { edit: false, view: false, overlayKey: view };
 }
 function object(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" ? value as Record<string, unknown> : {};

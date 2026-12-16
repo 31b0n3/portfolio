@@ -4,9 +4,12 @@ const local = location.hostname === "127.0.0.1" && location.protocol === "http:"
 const api = local ? "/api/todo" : "/api/obs/todo";
 const keyName = "obs-editor-key";
 const overlay = Boolean(el("overlay-card"));
-const validKey = (token) => /^[a-f0-9]{64}$/.test(token || "");
+const validOverlayKey = (key) => /^[a-f0-9]{64}$/.test(key || "");
+const validEditorKey = (key) => key.length >= 3 && key.length <= 128 && key === key.trim() && !/[\p{C}\u2028\u2029]/u.test(key);
+const encodeEditorKey = (key) => btoa(String.fromCharCode(...new TextEncoder().encode(key)))
+  .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 let accessKey = local ? "" : overlay ? location.hash.slice(1) : sessionStorage.getItem(keyName) || "";
-const authHeaders = () => local ? {} : { Authorization: "Bearer " + accessKey };
+const authHeaders = () => local ? {} : { Authorization: overlay ? "Bearer " + accessKey : "OBS-Editor " + encodeEditorKey(accessKey) };
 const online = !local;
 const requestTimeout = online ? 6500 : 3500;
 const read = async () => {
@@ -15,7 +18,7 @@ const read = async () => {
   return response.json();
 };
 
-if (overlay && (local || validKey(accessKey))) {
+if (overlay && (local || validOverlayKey(accessKey))) {
   const card = el("overlay-card"), list = el("overlay-tasks"), summary = el("overlay-summary");
   let state, lastGood = 0, next;
   function render() {
@@ -239,12 +242,12 @@ if (el("studio")) {
   document.querySelectorAll("[data-local]").forEach((node) => { node.hidden = online; });
   let initializing = false;
   async function init() {
-    if (initializing || (online && !validKey(accessKey))) return;
+    if (initializing || (online && !validEditorKey(accessKey))) return;
     initializing = true;
     if (online) loginStatus.textContent = "Đang kết nối…";
     try {
       const { overlayKey, ...saved } = await read();
-      if (online && !validKey(overlayKey)) throw Error("401");
+      if (online && !validOverlayKey(overlayKey)) throw Error("401");
       state = saved;
       const link = new URL(local ? "/overlay" : "/obs/overlay.html", location.origin);
       if (online) {
@@ -271,7 +274,7 @@ if (el("studio")) {
   el("login-form").onsubmit = (event) => {
     event.preventDefault();
     accessKey = loginInput.value.trim();
-    if (!validKey(accessKey)) { loginStatus.textContent = "Nhập khóa chỉnh sửa gồm 64 ký tự hex."; return; }
+    if (!validEditorKey(accessKey)) { loginStatus.textContent = "Nhập khóa chỉnh sửa từ 3 đến 128 ký tự."; return; }
     void init();
   };
   el("sign-out").onclick = () => { sessionStorage.removeItem(keyName); location.reload(); };

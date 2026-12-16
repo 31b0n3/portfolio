@@ -40,7 +40,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 ### Chạy online trên Vercel (không cần localhost)
 
 1. Trong Vercel Marketplace, cài **Upstash Redis** và kết nối với project portfolio. Chọn môi trường Production. Ứng dụng đọc cặp KV_REST_API_URL / KV_REST_API_TOKEN (hoặc UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN).
-2. Chạy lệnh sau **hai lần** để tạo hai khóa khác nhau: `node -p "require('node:crypto').randomBytes(32).toString('hex')"`. Trong **Settings → Environment Variables**, đặt chúng lần lượt vào OBS_EDITOR_KEY và OBS_OVERLAY_KEY cho Production. Đừng đưa khóa vào GitHub, chat hay biến NEXT_PUBLIC_.
+2. Trong **Settings → Environment Variables**, đặt `OBS_EDITOR_KEY` là khóa tự chọn từ 3 đến 128 ký tự, không cần hex. Đặt `OBS_OVERLAY_KEY` là khóa ngẫu nhiên riêng, tạo bằng `node -p "require('node:crypto').randomBytes(32).toString('hex')"`. Chọn Production. Khóa 3 ký tự dễ đoán; không dùng lại mật khẩu tài khoản và không đưa khóa lên GitHub, chat hay biến NEXT_PUBLIC_.
 3. Deploy phiên bản này sau khi đã thêm biến. Mở /obs/index.html trên tên miền, nhập khóa chỉnh sửa, rồi sao chép URL Browser Source vào OBS (480 × 600, Local file tắt). Khi đổi khóa overlay, phải sao chép URL mới vào OBS.
 
 Bảng chỉnh sửa có thể dùng từ điện thoại. OBS cập nhật khoảng 5 giây/lần khi Browser Source hoạt động. Người có URL overlay có quyền đọc danh sách, không thể sửa. Tránh thêm thông tin riêng tư vào checklist; hãy tắt Browser Source khi không stream để tránh gửi yêu cầu không cần thiết.

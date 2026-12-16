@@ -28,7 +28,7 @@
       <p>Chỉ chủ kênh có khóa chỉnh sửa. Link đưa vào OBS chỉ có quyền đọc.</p>
       <form id="login-form">
         <label for="editor-key">Khóa chỉnh sửa</label>
-        <div class="line"><input id="editor-key" type="password" maxlength="64" autocomplete="off" required><button class="primary" type="submit">Mở</button></div>
+        <div class="line"><input id="editor-key" type="password" minlength="3" maxlength="128" autocomplete="current-password" required><button class="primary" type="submit">Mở</button></div>
       </form>
       <p id="login-status" role="status"></p>
     </section>
